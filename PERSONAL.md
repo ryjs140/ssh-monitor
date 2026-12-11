@@ -9,6 +9,7 @@
 | 官方仓库 | `https://github.com/lcx-0504/sysmonitor` | 当前 `main` 为 `7655643`（1.6.0，2026-11-16） |
 | 官方稳定安装包 | Marketplace 1.6.1 | GitHub 尚无 1.6.1 提交或 tag，源码从本机安装目录提取 |
 | 当前个人版 | `1.6.1-personal.1` | 基线为官方 1.6.0 完整开发树，叠加 1.6.1 修复 |
+| 当前 VSIX | `release/ssh-monitor-1.6.1-personal.1.vsix` | SHA-256 `3EB28685E653A898B2A84BB644BFAFEB71E5C785C377BBB141B81346ABBA318C` |
 | 旧个人版归档 | `archive/personal-v1.2.1` | 标签 `personal-v1.2.1-20261211`，补丁和旧 VSIX 均保存在该分支 |
 | 归档补丁 SHA-256 | `24cd2c5b829c4b79641fadff3dfa4071c41d45eac7a5d65b403821cda9794d5b` | 对应 `personal-v1.2.1.patch` |
 
@@ -72,6 +73,8 @@ ID 一起改名。
 ## 验证记录
 
 - 全量测试：484 个测试，484 通过（WSL + 便携 Linux Node 20.19.5）。
+- VSIX 覆盖验证：在独立扩展目录先安装归档的 1.2.1，再安装本包；`code --list-extensions`
+  只报告 `ryjs140.ssh-monitor@1.6.1-personal.1`。
 - 新增 CPU 温度测试覆盖：多传感器选择、hwmon 优先于 thermal zone、无效值、缺失传感器、
   同一命令采集，以及多服务器状态隔离。
 - 实机限制：WSL 没有暴露可读的 CPU 温度传感器，真实采集返回 `null`；本地 Linux、Remote-SSH
