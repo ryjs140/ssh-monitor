@@ -28,8 +28,10 @@ code --install-extension .\release\ssh-monitor-1.6.1-personal.1.vsix
 
 ### 覆盖旧个人版
 
-扩展 ID 已从 `LiChenxi.sysmonitor` 改为 `ryjs140.ssh-monitor`。先卸载旧扩展再安装新包，
-避免两个扩展同时显示监控面板。配置命名空间仍为 `sysmonitor.*`，旧设置会继续生效。
+扩展 ID 已从 `LiChenxi.sysmonitor` 改为 `ryjs140.ssh-monitor`。归档的 1.2.1 个人版使用同一 ID，
+新包可以直接覆盖安装；升级后确认扩展列表只显示 `ryjs140.ssh-monitor@1.6.1-personal.1`。
+若从更早的 `LiChenxi.sysmonitor` 版本升级，先卸载旧扩展再安装，避免两个扩展同时显示监控面板。
+配置命名空间仍为 `sysmonitor.*`，旧设置会继续生效。
 
 Remote-SSH 窗口需要把 VSIX 安装到远端扩展主机；在本地窗口监控远程服务器时，则安装到本地
 VS Code 即可。后台监控要求 SSH 连接不需要交互式密码、密钥口令或验证码。
@@ -56,6 +58,7 @@ VS Code 即可。后台监控要求 SSH 连接不需要交互式密码、密钥�
 - `feat(brand): isolate SSH Monitor extension identity`
 - `feat(cpu): collect CPU temperature in resource samples`
 - `feat(ui): add CPU temperature, two-line GPU stats and compact footer`
+- `test(ui): lock personal layout invariants`
 - `test(ssh): make timeout fallback fixture portable`
 
 ## 上游同步
