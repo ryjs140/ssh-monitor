@@ -671,10 +671,4 @@ export function initializeSettings() {
     document.querySelectorAll('#disk-fs-input, #disk-path-input').forEach(resizeTextarea);
     updateModalScrollbar();
   });
-  document.addEventListener('click', (event) => {
-    const link = event.target.closest('a[href]');
-    if (!link) return;
-    event.preventDefault();
-    sendToExtension(TO_EXTENSION.openLink, { url: link.href });
-  });
 }

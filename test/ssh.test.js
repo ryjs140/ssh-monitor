@@ -116,7 +116,8 @@ test('a large disk scan leaves SSH pool capacity available for CPU collection', 
       getDiskConfig: () => ({ mountFilter: 'all' }),
       commandRunner: { async execFile(command, args, options) {
         diskCommands++;
-        assert.equal(command, 'findmnt');
+        assert.equal(command, 'sh');
+        assert.equal(args[1], 'cat | findmnt "$@"');
         const mounts = require('../src/domain/disk').parseMountInfo(options.input, { mountFilter: 'all' });
         assert.equal(mounts.length, 35);
         const output = JSON.stringify({ filesystems: mounts.map(mount => ({ target: mount.mountPath, fstype: mount.fileSystemType, size: 100, used: 40, avail: 60, 'use%': '40%' })) });

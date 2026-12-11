@@ -25,9 +25,9 @@ class DeviceMonitorManager {
       ...sshTransportOptions(this.configStore.getCurrent()),
       onLog: (message) => this.onLog(id + ': ' + message),
       onWarning: (key) => this.onWarning(host, key),
-      onResidualProcesses: (pids, acknowledge) => {
+      onResidualProcesses: (pids, acknowledge, details) => {
         this.setPaused(true);
-        return this.onResidualProcesses(host, pids, acknowledge);
+        return this.onResidualProcesses(host, pids, acknowledge, details);
       },
       shouldReconnect: () => {
         const device = this.devices.get(id);

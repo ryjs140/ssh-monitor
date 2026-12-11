@@ -441,6 +441,7 @@ test('real service completion publishes the complete first snapshot before the n
       systemInfo: { coreCount: async () => 4, totalMemoryBytes: async () => 1024000 },
       commandRunner: { dispose() {}, async execFile(command, args) {
         if (command === 'sh' && args[1].includes('__SYSMON_RESOURCE_')) return resources.execFile(command, args);
+        if (command === 'sh' && args[1] === 'cat | findmnt "$@"') return { stdout: JSON.stringify({ filesystems: mounts }) };
         if (command === 'nvidia-smi') throw Object.assign(new Error('no GPU'), { code: 'ENOENT' });
         if (command === 'findmnt') return { stdout: JSON.stringify({ filesystems: mounts }) };
         return { stdout: '' };

@@ -56,13 +56,38 @@ function sourceLabel(source) {
   return Object.hasOwn(SOURCE_LABEL_KEYS, source) ? tr(SOURCE_LABEL_KEYS[source]) : source;
 }
 
-function bannerMessage() {
-  if (connection.state === 'connecting') return tr('connectingToServer');
-  if (connection.state === 'disconnected') return connection.error || tr('disconnectedRetrying');
+// Sources that fail for the same reason, such as GPU cards and the process list when nvidia-smi hangs,
+// share one entry. Raw diagnostics are kept only where the localized text does not already contain them.
+function failureGroups(failures) {
+  const groups = new Map();
+  for (const failure of failures) {
+    const text = localizeError(failure, state.locale.language);
+    if (!groups.has(text)) groups.set(text, { text, sources: [], details: [] });
+    const group = groups.get(text);
+    const source = sourceLabel(failure.key);
+    if (!group.sources.includes(source)) group.sources.push(source);
+    const detail = String(failure.message || '').trim();
+    if (detail && !text.includes(detail) && !group.details.includes(detail)) group.details.push(detail);
+  }
+  return [...groups.values()];
+}
+
+function groupLine(group) {
+  return group.sources.join(tr('sourceSeparator')) + ': ' + group.text;
+}
+
+// The banner text, and its tooltip, which repeats the complete text for narrow views and adds diagnostics.
+function bannerContent() {
+  const plain = (text) => ({ text, title: text });
+  if (connection.state === 'connecting') return plain(tr('connectingToServer'));
+  if (connection.state === 'disconnected') return plain(connection.error || tr('disconnectedRetrying'));
   const status = state.data.status;
-  if (!status) return '';
-  return localizeError(status.error, state.locale.language)
-    || (status.failures || []).map((failure) => sourceLabel(failure.key) + ': ' + localizeError(failure, state.locale.language)).join(' · ');
+  if (!status) return plain('');
+  const error = localizeError(status.error, state.locale.language);
+  if (error) return plain(error);
+  const groups = failureGroups(status.failures || []);
+  return { text: groups.map(groupLine).join(' · '),
+    title: groups.map((group) => [groupLine(group), ...group.details].join('\n')).join('\n') };
 }
 
 function updateBannerVisibility() {
@@ -70,9 +95,9 @@ function updateBannerVisibility() {
 }
 
 function refreshConnectionBanner() {
-  const text = bannerMessage();
+  const { text, title } = bannerContent();
   bannerText.textContent = text;
-  bannerText.title = state.data.status?.failures?.map((failure) => sourceLabel(failure.key) + ': ' + failure.message).join('\n') || text;
+  bannerText.title = title;
   refreshConnectionRetryButton();
   updateBannerVisibility();
 }

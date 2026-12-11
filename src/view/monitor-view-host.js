@@ -30,10 +30,6 @@ const SHARED_MESSAGE_HANDLERS = Object.freeze({
   [TO_EXTENSION.openSettings]: {
     run: (provider) => provider.vscode.commands.executeCommand('workbench.action.openSettings', 'sysmonitor'),
   },
-  [TO_EXTENSION.openLink]: {
-    accepts: (provider, message) => typeof message.url === 'string' && /^https:\/\//.test(message.url),
-    run: (provider, message) => provider.vscode.env.openExternal(provider.vscode.Uri.parse(message.url)),
-  },
   [TO_EXTENSION.addSshDefaultExtension]: {
     run: (provider, message) => provider.installSshDefaultExtension(message),
   },

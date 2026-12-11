@@ -2,6 +2,7 @@
 const { executionOptions } = require('../core/collection-context');
 const { processStartTime } = require('../domain/linux-parsers');
 const { incompleteError } = require('../utils/errors');
+const { NvidiaDriverWatch } = require('./nvidia-driver-watch');
 
 const CARD_FIELDS = 'index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,gpu_uuid';
 const CARD_QUERY = ['--query-gpu=' + CARD_FIELDS, '--format=csv,noheader,nounits'];
@@ -58,9 +59,19 @@ function parseNvidiaProcesses(raw, devicesById) {
 }
 
 class NvidiaProvider {
-  constructor({ commandRunner, userId = typeof process.getuid === 'function' ? process.getuid() : null, systemInfo = null }) {
-    Object.assign(this, { commandRunner, userId, systemInfo });
+  constructor({ commandRunner, userId = typeof process.getuid === 'function' ? process.getuid() : null, systemInfo = null,
+    driverWatch = new NvidiaDriverWatch({ commandRunner }) }) {
+    Object.assign(this, { commandRunner, userId, systemInfo, driverWatch });
     this.id = 'nvidia';
+  }
+
+  async query(args) {
+    try {
+      return await this.commandRunner.execFile('nvidia-smi', args, executionOptions());
+    } catch (error) {
+      this.driverWatch.noteFailure(error);
+      throw error;
+    }
   }
 
   async readProcessIdentities(pids) {
@@ -84,7 +95,8 @@ class NvidiaProvider {
   }
 
   async collect({ onPartial = () => {} } = {}) {
-    const { stdout: cardOutput } = await this.commandRunner.execFile('nvidia-smi', CARD_QUERY, executionOptions());
+    if (!(await this.driverWatch.available())) throw this.driverWatch.unresponsiveError();
+    const { stdout: cardOutput } = await this.query(CARD_QUERY);
     const devices = parseNvidiaCards(cardOutput);
     const cards = { devices, usagesByPid: new Map(), currentUserDeviceKeys: [], occupancyKnown: false, sampledAt: Date.now() };
     if (!devices.length) return { ...cards, occupancyKnown: true };
@@ -92,7 +104,7 @@ class NvidiaProvider {
     const devicesById = new Map(devices.map(device => [device.providerDeviceId, device]));
     let usagesByPid;
     try {
-      const { stdout } = await this.commandRunner.execFile('nvidia-smi', PROCESS_QUERY, executionOptions());
+      const { stdout } = await this.query(PROCESS_QUERY);
       usagesByPid = parseNvidiaProcesses(stdout, devicesById);
     } catch (error) {
       return { ...cards, collectionErrors: [{ code: 'GPU_OCCUPANCY_UNAVAILABLE', message: error.message }] };

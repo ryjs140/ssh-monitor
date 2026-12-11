@@ -76,9 +76,11 @@ class SshProcessGuard {
           && /^[RSDTtIWP]$/.test(result.status || '')) alive.push(record);
       }
       if (alive.length < LIMIT) return;
+      // Processes in uninterruptible sleep wait on the kernel, for example a stalled GPU driver or NFS mount.
+      const uninterruptible = alive.every((record) => statuses.get(record.pid).status === 'D');
       const notification = this.onLimit(alive.map((record) => record.pid), () => {
         for (const record of alive) this.records.delete(processKey(record));
-      });
+      }, { uninterruptible });
       for (const record of alive) record.notified = true;
       Promise.resolve(notification).catch((error) => {
         if (this.closed) return;

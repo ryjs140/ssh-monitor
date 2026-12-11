@@ -9,7 +9,6 @@ const TO_EXTENSION = Object.freeze({
   setConfig: 'setConfig',
   retryConfigSave: 'retryConfigSave',
   openSettings: 'openSettings',
-  openLink: 'openLink',
   addSshDefaultExtension: 'addSshDefaultExtension',
   dismissLocalIntro: 'dismissLocalIntro',
   setProcessDisplay: 'setProcessDisplay',

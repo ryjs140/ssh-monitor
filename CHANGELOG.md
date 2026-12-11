@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.1 — 2026-11-28
+
+- Fix disk capacity collection when the extension runs on the monitored machine, such as in a Remote-SSH window or on local Linux. `findmnt` could not read the mount table that Node passed through standard input, so every collection fell back to `df`; the mount table now reaches `findmnt` through a pipe (#6, thanks @klauswr).
+- Keep the mounts that `df` measured when another path fails, for example with permission denied, instead of failing the whole disk card (#6).
+- Exclude container overlay layers, such as Docker's `/var/lib/docker/overlay2/*/merged`, together with virtual file systems. An overlay mounted at `/`, as inside a container, remains visible (#6).
+- Stop starting new `nvidia-smi` calls on a machine after one has timed out and is still stuck in the GPU driver, and report that the GPU driver is not responding. GPU queries resume automatically once the stuck processes exit, and other metrics keep updating. Previously each refresh left another unkillable `nvidia-smi` process behind.
+- Explain in the residual-process warning when the remaining processes are in uninterruptible sleep, which no signal can end and which usually indicates an unresponsive GPU driver or storage.
+- Settle a timed-out local command without waiting for a process that cannot exit.
+- Fix footer links in the settings dialog opening twice.
+- Clarify the description of the leaf-mount option.
+
 ## 1.6.0 — 2026-11-16
 
 - Add Traditional Chinese support across the monitor, extension settings, and documentation.

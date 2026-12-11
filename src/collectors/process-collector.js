@@ -14,8 +14,9 @@ const SESSIONS_MARKER = /(?:^|\n)__SYSMON_SESSIONS__\n/;
 const positive = value => Number.isFinite(value) && value > 0;
 
 class ProcessCollector {
-  constructor({ commandRunner, osModule = os, systemInfo = null, knownTotals = () => ({}), gpuEnabled = () => true, refreshInterval = () => REFRESH_SETTING.default }) {
-    Object.assign(this, { commandRunner, osModule, systemInfo, knownTotals, gpuEnabled, refreshInterval });
+  constructor({ commandRunner, osModule = os, systemInfo = null, knownTotals = () => ({}), gpuEnabled = () => true,
+    driverWatch = null, refreshInterval = () => REFRESH_SETTING.default }) {
+    Object.assign(this, { commandRunner, osModule, systemInfo, knownTotals, gpuEnabled, driverWatch, refreshInterval });
   }
 
   async systemTotals() {
@@ -31,8 +32,10 @@ class ProcessCollector {
 
   async collect({ onPartial = () => {} } = {}) {
     let stdout;
+    const gpuWanted = this.gpuEnabled();
+    const gpuQueried = gpuWanted && (!this.driverWatch || await this.driverWatch.available());
     try {
-      const args = ['-c', PROCESS_SNAPSHOT_COMMAND, 'sysmonitor-processes', this.gpuEnabled() ? '1' : '0', String(this.refreshInterval())];
+      const args = ['-c', PROCESS_SNAPSHOT_COMMAND, 'sysmonitor-processes', gpuQueried ? '1' : '0', String(this.refreshInterval())];
       ({ stdout } = await this.commandRunner.execFile('sh', args, { maxBufferBytes: PROCESS_OUTPUT_LIMIT_BYTES }));
     } catch (error) {
       if ((error.exitCode ?? error.code) !== UNSUPPORTED_PS_STATUS) throw error;
@@ -51,6 +54,10 @@ class ProcessCollector {
     const countable = Number.isSafeInteger(totalCount) && rows.length <= MAX_PROCESS_ROWS && rows.length <= totalCount;
     if (!countable || totalCount > 0 && !rows.length || !uniquePids) throw incompleteError('Invalid process candidate list');
     const sample = { rows, totalCount };
+    if (gpuWanted && !gpuQueried) {
+      onPartial({ value: sample });
+      throw this.driverWatch.unresponsiveError();
+    }
     if (Number(header[2]) !== 0) {
       onPartial({ value: sample });
       throw Object.assign(new Error('GPU process ranking query failed (exit ' + header[2] + ')'), { code: 'GPU_OCCUPANCY_UNAVAILABLE' });

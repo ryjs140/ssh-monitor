@@ -59,6 +59,9 @@ class CommandRunner {
       const stop = (error) => {
         failure ||= error;
         child.kill(stopSignal);
+        // A command blocked in the kernel, such as nvidia-smi on an unresponsive GPU driver, may never
+        // exit; the caller does not wait for it.
+        finish();
       };
       const onAbort = () => stop(options.signal.reason || new Error('Command cancelled'));
       const timer = setTimeout(() => stop(timeoutError('Command timed out: ' + command)), timeout);
@@ -81,7 +84,10 @@ class CommandRunner {
         if (exitCode !== 0) {
           const status = signal ? 'Command terminated (' + signal + ')' : 'Command exited (' + exitCode + ')';
           const code = exitCode === COMMAND_NOT_FOUND_EXIT_CODE ? 'ENOENT' : exitCode;
-          reject(Object.assign(new Error(stderr.trim() || status), { code, exitCode, signal, stderr }));
+          const error = Object.assign(new Error(stderr.trim() || status), { code, exitCode, signal, stderr });
+          // A command that exits on its own may still have produced usable output.
+          if (!signal) error.stdout = stdout;
+          reject(error);
           return;
         }
         if (inputError) {

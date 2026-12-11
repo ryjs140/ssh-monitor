@@ -478,11 +478,11 @@ class MultiMonitorViewProvider extends MonitorViewHost {
     if (host) await this.openTerminal(host);
   }
 
-  async notifyResidualProcesses(host, pids, acknowledge) {
+  async notifyResidualProcesses(host, pids, acknowledge, { uninterruptible = false } = {}) {
     const t = this.translator();
     const copy = t('copyPIDs');
     const understood = t('gotIt');
-    const message = t('residualProcesses', { host, pids });
+    const message = uninterruptible ? t('residualProcessesUninterruptible', { host, pids }) : t('residualProcesses', { host, pids });
     for (;;) {
       const choice = await this.vscode.window.showWarningMessage(message, copy, understood);
       if (choice === understood) {

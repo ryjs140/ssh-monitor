@@ -178,7 +178,7 @@ class SshChannel {
       return;
     }
     request.reject(Object.assign(new Error(stderr.trim() || stdout.trim() || 'Remote command exited (' + code + ')'), {
-      code: code === 127 ? 'ENOENT' : 'EREMOTE', exitCode: code, stderr,
+      code: code === 127 ? 'ENOENT' : 'EREMOTE', exitCode: code, stdout, stderr,
     }));
   }
 

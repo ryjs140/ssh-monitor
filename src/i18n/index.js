@@ -13,6 +13,7 @@ const ERROR_KEYS = Object.freeze({
   PS_UNSUPPORTED: 'psUnsupported',
   GPU_OCCUPANCY_UNAVAILABLE: 'gpuOccupancyUnavailable',
   GPU_IDENTITY_UNAVAILABLE: 'gpuIdentityUnavailable',
+  GPU_DRIVER_UNRESPONSIVE: 'gpuDriverUnresponsive',
 });
 
 function resolveLanguage(language) {

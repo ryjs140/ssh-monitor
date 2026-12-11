@@ -6,6 +6,7 @@ const { DiskTopologyCollector } = require('../collectors/disk-topology-collector
 const { ProcessCollector } = require('../collectors/process-collector');
 const { SshTrafficCollector } = require('../collectors/ssh-traffic-collector');
 const { NvidiaProvider } = require('../accelerators/nvidia-provider');
+const { NvidiaDriverWatch } = require('../accelerators/nvidia-driver-watch');
 const { CollectorRunner } = require('../core/collector-runner');
 const { CommandRunner } = require('../core/command-runner');
 const { MonitorScheduler } = require('../core/monitor-scheduler');
@@ -42,12 +43,14 @@ class MonitorService {
       const snapshot = this.snapshotStore.read();
       return { totalMemoryBytes: snapshot.memory.value?.totalBytes, coreCount: snapshot.cpu.value?.coreCount };
     };
-    const providers = acceleratorProviders || [new NvidiaProvider({ commandRunner: this.commandRunner, systemInfo })];
+    // GPU cards and the GPU ranking of the process list share one view of whether nvidia-smi can run.
+    const driverWatch = new NvidiaDriverWatch({ commandRunner: this.commandRunner });
+    const providers = acceleratorProviders || [new NvidiaProvider({ commandRunner: this.commandRunner, systemInfo, driverWatch })];
     const definitions = [
       ['resources', new ResourceCollector({ commandRunner: this.commandRunner })],
       ['sshTraffic', new SshTrafficCollector({ commandRunner: this.commandRunner, isSsh, clientIp: sshClientIp, connectionInfo: sshConnectionInfo, onLog })],
       ['processes', new ProcessCollector({ commandRunner: this.commandRunner, systemInfo, knownTotals,
-        gpuEnabled: () => this.demand.accelerators, refreshInterval: () => this.runtimeConfig.refreshInterval })],
+        gpuEnabled: () => this.demand.accelerators, driverWatch, refreshInterval: () => this.runtimeConfig.refreshInterval })],
       ['accelerators', new AcceleratorCollector({ providers })],
       ['diskTopology', new DiskTopologyCollector({ commandRunner: this.commandRunner, fileReader: reader, getDiskConfig: () => this.runtimeConfig.disk })],
     ];

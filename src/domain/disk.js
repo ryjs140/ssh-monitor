@@ -31,11 +31,17 @@ function parseRules(rawRules) {
   return { fileSystemTypes, pathPrefixes };
 }
 
+// Container engines mount an overlay for each container's root file system, which repeats the
+// capacity of the disk below it. Inside a container, / itself is an overlay and stays visible.
+function isContainerLayer(fileSystemType, mountPath) {
+  return fileSystemType === 'overlay' && mountPath !== '/';
+}
+
 function shouldExclude(fileSystemType, mountPath, diskConfig) {
   const normalized = normalizeMountRules(diskConfig);
   if (normalized === null) return false;
   const showVirtual = diskConfig.mountFilter === 'custom' && diskConfig.hideVirtualFs === false;
-  if (!showVirtual && VIRTUAL_FILE_SYSTEMS.has(fileSystemType)) return true;
+  if (!showVirtual && (VIRTUAL_FILE_SYSTEMS.has(fileSystemType) || isContainerLayer(fileSystemType, mountPath))) return true;
   const { fileSystemTypes, pathPrefixes } = parseRules(normalized);
   return fileSystemTypes.includes(fileSystemType) || pathPrefixes.some((prefix) => mountPath === prefix || mountPath.startsWith(`${prefix.replace(/\/$/, '')}/`));
 }

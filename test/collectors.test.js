@@ -117,9 +117,28 @@ test('unmeasurable overlay mounts are skipped in default and all modes without f
     commandRunner: { execFile: async (_command, args, options) => { const selected = queryTargets(options); paths.push(...selected); return { stdout: findmntOutput(mounts.filter(mount => selected.includes(mount.target))) }; } },
   });
   assert.deepEqual((await collector.collect()).map(value => value.mountPath), ['/', '/nfs']);
-  assert.deepEqual(paths, mounts.map(mount => mount.target));
+  assert.deepEqual(paths, ['/', '/nfs']);
   config = { mountFilter: 'all' };
-  assert.equal((await collector.collect()).length, 2);
+  assert.deepEqual((await collector.collect()).map(value => value.mountPath), ['/', '/nfs']);
+  assert.deepEqual(paths, ['/', '/nfs', '/', '/nfs', '/data/docker-data/overlay2/container/merged']);
+});
+
+test('container overlay at the root stays visible while nested overlay layers are hidden', async () => {
+  const mounts = [{ target: '/', fstype: 'overlay' }, { target: '/nfs', fstype: 'nfs4' },
+    { target: '/data/docker-data/overlay2/container/merged', fstype: 'overlay' }];
+  for (const [config, expected] of [
+    [{ mountFilter: 'default' }, ['/', '/nfs']],
+    [{ mountFilter: 'all' }, ['/', '/nfs', '/data/docker-data/overlay2/container/merged']],
+    [{ mountFilter: 'custom', hideVirtualFs: false }, ['/', '/nfs', '/data/docker-data/overlay2/container/merged']],
+  ]) {
+    const collector = new DiskTopologyCollector({ fileReader: { readFile: async () => mountInfo(mounts) }, getDiskConfig: () => config,
+      commandRunner: { execFile: async (_command, _args, options) => {
+        const selected = queryTargets(options);
+        return { stdout: findmntOutput(mounts.filter(mount => selected.includes(mount.target))) };
+      } },
+    });
+    assert.deepEqual((await collector.collect()).map(value => value.mountPath), expected, JSON.stringify(config));
+  }
 });
 
 function timedSshOutput(raw, seconds) {
@@ -468,8 +487,25 @@ test('disk discovery includes local and NFS mounts before the first capacity sna
   const mounts = await collector.collect();
   assert.deepEqual(mounts.map((mount) => mount.mountPath), ['/', '/data', '/nfs-one', '/nfs-two']);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], 'findmnt');
+  assert.equal(calls[0][0], 'sh');
+  assert.deepEqual(calls[0][1].slice(0, 4), ['-c', 'cat | findmnt "$@"', 'sysmonitor-findmnt', '--kernel']);
   assert.deepEqual(queryTargets(calls[0][2]), ['/', '/data', '/nfs-one', '/nfs-two']);
+  assert.match(calls[0][2].input, /\/nfs-two/);
+});
+
+test('df keeps the mounts it measured when another path fails', async () => {
+  const mounts = [{ target: '/', fstype: 'ext4' }, { target: '/forbidden', fstype: 'ext4' }];
+  const calls = [];
+  const collector = new DiskTopologyCollector({ fileReader: { readFile: async () => mountInfo(mounts) }, getDiskConfig: () => ({ mountFilter: 'all' }),
+    commandRunner: { async execFile(command, args) {
+      calls.push([command, args]);
+      if (command === 'sh') throw Object.assign(new Error('findmnt unavailable'), { code: 127 });
+      throw Object.assign(new Error('df: /forbidden: Permission denied'), { code: 1, stdout: dfOutput([{ target: '/', fstype: 'ext4' }]) });
+    } },
+  });
+  assert.deepEqual((await collector.collect()).map((mount) => mount.mountPath), ['/']);
+  assert.deepEqual(calls, [['sh', ['-c', 'cat | findmnt "$@"', 'sysmonitor-findmnt', '--kernel', '--tab-file', '/proc/self/fd/0', '--list', '--bytes', '--output', 'FSTYPE,SIZE,USED,AVAIL,USE%,TARGET', '--json']],
+    ['df', ['-PTk', '--', '/', '/forbidden']]]);
 });
 
 test('disk timeout and cancellation do not launch a full-filesystem fallback query', async () => {
@@ -479,7 +515,7 @@ test('disk timeout and cancellation do not launch a full-filesystem fallback que
       async execFile(command) { commands.push(command); throw Object.assign(new Error('stopped'), { code }); },
     } });
     await assert.rejects(collector.collect(), { code });
-    assert.deepEqual(commands, ['findmnt']);
+    assert.deepEqual(commands, ['sh']);
   }
 });
 
@@ -571,7 +607,7 @@ test('a missing findmnt falls back to one explicitly filtered df batch', async (
   const collector = new DiskTopologyCollector({ fileReader: { readFile: async () => mountInfo(mounts) }, getDiskConfig: () => ({ mountFilter: 'all' }),
     commandRunner: { async execFile(command, args) {
       calls.push([command, args]);
-      if (command === 'findmnt') throw Object.assign(new Error('findmnt not found'), { code: 127 });
+      if (command === 'sh') throw Object.assign(new Error('findmnt not found'), { code: 127 });
       return { stdout: dfOutput(mounts) };
     } },
   });
@@ -638,7 +674,7 @@ test('changing a disk selection cancels its old query and publishes the new resu
     fileReader: { async readFile(file) { assert.equal(file, '/proc/self/mountinfo'); return mountInfo(mounts); } },
     commandRunner: { dispose() {}, async execFile(command, args, options) {
       options = executionOptions(options);
-      assert.equal(command, 'findmnt'); const selected = queryTargets(options); calls.push(selected);
+      assert.equal(command, 'sh'); const selected = queryTargets(options); calls.push(selected);
       if (selected.includes('/nfs')) {
         oldSignal = options.signal; started();
         return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true }));

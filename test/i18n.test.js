@@ -50,6 +50,7 @@ test('error categories localize independently from raw diagnostic text', () => {
   assert.equal(localizeError({code:'ETIMEDOUT',message:'network detail'},'zh-CN'),'采集超时');
   assert.equal(localizeError({code:'GPU_OCCUPANCY_UNAVAILABLE',message:'command exited'},'zh-CN'),'GPU 占用信息不可用');
   assert.equal(localizeError({code:'GPU_IDENTITY_UNAVAILABLE',message:'lookup failed'},'zh-CN'),catalogs['zh-CN'].gpuIdentityUnavailable);
+  assert.equal(localizeError({code:'GPU_DRIVER_UNRESPONSIVE',message:'nvidia-smi stuck'},'zh-CN'),catalogs['zh-CN'].gpuDriverUnresponsive);
   assert.equal(localizeError({code:'EREMOTE',message:'contains collection timed out as payload'},'zh-CN'),'远程命令执行失败：contains collection timed out as payload');
 });
 
@@ -59,7 +60,7 @@ const TRANSLATION_CALL = /(?<!function\s|["'])(?:\b(?:t|tr|translate)|\btranslat
 // Calls whose key is computed: each expression maps to the keys it can produce and the file that names them.
 const INDIRECT_TRANSLATIONS = {
   'src/extension.js': { key: { file: 'src/ssh/ssh-transport.js', keys: ['remoteTimeoutUnavailable'] } },
-  'src/i18n/index.js': { key: { file: 'src/i18n/index.js', keys: ['collectionTimeout', 'collectionBusy', 'collectionIncomplete', 'remoteCommandFailed', 'remoteNotLinux', 'commandOutputTooLarge', 'commandNotFound', 'psUnsupported', 'gpuOccupancyUnavailable', 'gpuIdentityUnavailable'] } },
+  'src/i18n/index.js': { key: { file: 'src/i18n/index.js', keys: ['collectionTimeout', 'collectionBusy', 'collectionIncomplete', 'remoteCommandFailed', 'remoteNotLinux', 'commandOutputTooLarge', 'commandNotFound', 'psUnsupported', 'gpuOccupancyUnavailable', 'gpuIdentityUnavailable', 'gpuDriverUnresponsive'] } },
   'src/view/assets/ui.mjs': { key: null },
   'src/view/assets/connection.mjs': { 'SOURCE_LABEL_KEYS[source]': { file: 'src/view/assets/connection.mjs', keys: ['sourceCpu', 'sourceMemory', 'sourceNetwork', 'sourceDiskIo', 'sourceDiskTopology', 'sourceAccelerators', 'sourceProcesses', 'sourceSshTraffic'] } },
   'src/view/assets/servers.mjs': { key: { file: 'src/view/assets/servers.mjs', keys: ['serverStateConnected', 'serverStateConnecting', 'serverStateLoading', 'serverStateLoadFailed', 'serverStateFailed', 'serverStateIdle'] } },

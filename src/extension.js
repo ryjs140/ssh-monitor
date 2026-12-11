@@ -106,8 +106,8 @@ function activateDevices(environment) {
     onPauseChange: (paused) => {
       if (provider) provider.pauseChanged(paused);
     },
-    onResidualProcesses: (host, pids, acknowledge) => {
-      if (provider) return provider.notifyResidualProcesses(host, pids, acknowledge);
+    onResidualProcesses: (host, pids, acknowledge, details) => {
+      if (provider) return provider.notifyResidualProcesses(host, pids, acknowledge, details);
     },
   });
   provider = new MultiMonitorViewProvider({
