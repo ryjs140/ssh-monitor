@@ -1,5 +1,9 @@
 # System Monitor — 系統監控
 
+> 個人定製版：本倉庫以 **SSH Monitor**（`ryjs140.ssh-monitor`）透過 VSIX 本機分發。
+> 請按 [PERSONAL.md](PERSONAL.md) 安裝並查看個人改動；下方 Marketplace 與 Open VSX
+> 連結僅用於說明上游專案。
+
 [![VS Marketplace](https://vsmarketplacebadges.dev/version/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
 [![Downloads](https://vsmarketplacebadges.dev/downloads-short/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
 [![Rating](https://vsmarketplacebadges.dev/rating-star/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)

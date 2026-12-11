@@ -1,5 +1,9 @@
 # System Monitor
 
+> Personal build: this tree is published locally as **SSH Monitor** (`ryjs140.ssh-monitor`).
+> Install it from a VSIX and see [PERSONAL.md](PERSONAL.md) for the personal changes; the
+> Marketplace and Open VSX links below describe the upstream project.
+
 [![VS Marketplace](https://vsmarketplacebadges.dev/version/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
 [![Downloads](https://vsmarketplacebadges.dev/downloads-short/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
 [![Rating](https://vsmarketplacebadges.dev/rating-star/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
