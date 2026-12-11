@@ -94,6 +94,15 @@ test('HTML loads a native module with a nonce, allowed resource origin, and enco
   assert.equal(JSON.parse(Buffer.from(encoded, 'base64')).value, '<script>unsafe</script>');
 });
 
+test('personal layout keeps CPU temperature, hides update time and stacks GPU stats', async () => {
+  const html = await getWebviewHtml({ nonce: 'n', initConfig: { language: 'zh-CN' }, vscode: createFakeVscode() });
+  assert.match(html, /id="cpu-temp"/);
+  assert.doesNotMatch(html, /id="updated"/);
+  assert.match(html, /based on System Monitor © Li Chenxi/);
+  const css = readAsset('webview.css');
+  assert.match(css, /\.gpu-stats \{[^}]*flex-direction: column;[^}]*align-items: flex-end/);
+});
+
 test('retry countdown exposes zero immediately and keeps manual retry available while paused', () => {
   const retry = modules.connection.retryButtonState;
   assert.equal(retry('disconnected', false, false, 10000, 2000, 'zh-CN').text, '重试 (8)');
