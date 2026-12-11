@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-11-04
+
+- **CPU temperature**: display the highest available Linux CPU sensor temperature, with an explicit unavailable state when no readable sensor is exposed.
+- **GPU layout**: right-align temperature and power values on separate rows to match the CPU card.
+
 ## 1.2.0 — 2026-04-16
 
 - **Fully async GPU pipeline**: All `nvidia-smi` calls are now non-blocking. GPU panel shows “Loading…” on first open, then data appears within seconds via instant callback. Merged UUID mapping into a single GPU query (2-step chain instead of 3). No more `execFileSync` — zero tick blocking from the very first frame. Inspired by @klay7w’s PR #1.

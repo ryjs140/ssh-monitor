@@ -1,8 +1,8 @@
 {
-  "displayName": "系统监控",
-  "description": "远程/本地 Linux 系统监控 — CPU / GPU / RAM / Network",
-  "viewTitle": "系统监控",
-  "viewName": "系统监控",
+  "displayName": "SSH Monitor",
+  "description": "在 VS Code Remote SSH 中监控 Linux 系统资源 — CPU / GPU / RAM / Network",
+  "viewTitle": "SSH Monitor",
+  "viewName": "SSH Monitor",
   "procsName": "进程",
-  "cmdOpen": "系统监控: 打开面板"
+  "cmdOpen": "SSH Monitor: 打开面板"
 }

@@ -1,22 +1,25 @@
 {
-  "name": "sysmonitor",
+  "name": "ssh-monitor",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.2.0",
-  "publisher": "LiChenxi",
+  "version": "1.2.1",
+  "publisher": "ryjs140",
   "license": "MIT",
   "icon": "icon.png",
-  "homepage": "https://github.com/lcx-0504/sysmonitor",
+  "homepage": "https://github.com/ryjs140/ssh-monitor",
   "bugs": {
-    "url": "https://github.com/lcx-0504/sysmonitor/issues"
+    "url": "https://github.com/ryjs140/ssh-monitor/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/lcx-0504/sysmonitor.git"
+    "url": "https://github.com/ryjs140/ssh-monitor.git"
   },
   "engines": {
     "vscode": "^1.70.0"
   },
+  "extensionKind": [
+    "workspace"
+  ],
   "categories": [
     "Visualization",
     "Machine Learning",
@@ -37,7 +40,7 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "sysmonitor-container",
+          "id": "ssh-monitor-container",
           "title": "%viewTitle%",
           "icon": "./icon.svg",
           "when": "remoteName || isLinux"
@@ -45,10 +48,10 @@
       ]
     },
     "views": {
-      "sysmonitor-container": [
+      "ssh-monitor-container": [
         {
           "type": "webview",
-          "id": "sysmonitor.panel",
+          "id": "ssh-monitor.panel",
           "name": "%viewName%",
           "when": "remoteName || isLinux"
         }
@@ -56,13 +59,13 @@
     },
     "commands": [
       {
-        "command": "sysmonitor.openPanel",
+        "command": "ssh-monitor.openPanel",
         "title": "%cmdOpen%",
         "when": "remoteName || isLinux"
       }
     ],
     "configuration": {
-      "title": "System Monitor",
+      "title": "SSH Monitor",
       "properties": {
         "sysmonitor.refreshInterval": {
           "type": "number",

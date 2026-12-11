@@ -1,18 +1,12 @@
-# System Monitor
+# SSH Monitor
 
-[![VS Marketplace](https://vsmarketplacebadges.dev/version/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
-[![Downloads](https://vsmarketplacebadges.dev/downloads-short/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
-[![Rating](https://vsmarketplacebadges.dev/rating-star/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
-[![Open VSX](https://img.shields.io/open-vsx/v/LiChenxi/sysmonitor)](https://open-vsx.org/extension/LiChenxi/sysmonitor)
-[![Open VSX Downloads](https://img.shields.io/open-vsx/dt/LiChenxi/sysmonitor)](https://open-vsx.org/extension/LiChenxi/sysmonitor)
-[![GitHub Stars](https://img.shields.io/github/stars/lcx-0504/sysmonitor)](https://github.com/lcx-0504/sysmonitor)
-[![License](https://img.shields.io/github/license/lcx-0504/sysmonitor)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [中文说明](README.zh-CN.md)
 
-A lightweight VS Code / Cursor extension for monitoring system resources on **remote/local Linux** (Remote-SSH, WSL, Dev Containers, local Linux, etc.).
+A personal VS Code extension focused on monitoring Linux hosts from **Windows VS Code over Remote SSH**. It also works in WSL, Dev Containers, and local Linux. This fork is based on [System Monitor](https://github.com/lcx-0504/sysmonitor).
 
-![Performance Tab](https://raw.githubusercontent.com/lcx-0504/sysmonitor/main/screenshots/perf.png)
+![Performance Tab](./screenshots/perf.png)
 
 ## Features
 
@@ -32,7 +26,7 @@ A lightweight VS Code / Cursor extension for monitoring system resources on **re
 
 ### Process Manager
 
-![Process Manager](https://raw.githubusercontent.com/lcx-0504/sysmonitor/main/screenshots/procs.png)
+![Process Manager](./screenshots/procs.png)
 
 - Sort by **CPU**, **RAM**, or **GPU** usage
 - Search by process name, PID, user, or command (`GPU0` / `#0` syntax to filter by GPU card)
@@ -40,7 +34,7 @@ A lightweight VS Code / Cursor extension for monitoring system resources on **re
 
 ### Settings Panel
 
-![Settings](https://raw.githubusercontent.com/lcx-0504/sysmonitor/main/screenshots/settings.png)
+![Settings](./screenshots/settings.png)
 
 - **Refresh Interval** — 1s / 2s / 5s / 10s
 - **Status Bar** — Toggle visibility, position (left/right), priority, choose which metrics to display
@@ -49,20 +43,22 @@ A lightweight VS Code / Cursor extension for monitoring system resources on **re
 
 ## Quick Start
 
-1. Install the extension from [Marketplace](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor) or [Open VSX](https://open-vsx.org/extension/LiChenxi/sysmonitor)
-2. Open a **Linux** workspace — **Remote-SSH**, **WSL**, **Dev Container**, or a **local Linux** desktop
-3. The sidebar icon and status bar metrics appear automatically
+1. Package this checkout as a VSIX with `npx @vscode/vsce package`.
+2. In VS Code, run **Extensions: Install from VSIX...** and select the generated file. For Remote SSH, install it in the remote extension host.
+3. Connect to a **Linux** workspace — **Remote-SSH**, **WSL**, **Dev Container**, or local Linux. Status bar metrics start automatically, even if the panel is not opened.
 
-> **Note**: The system must be **Linux**. On remote connections (SSH / WSL / Dev Container), the extension runs in the remote extension host. On local Linux, it reads system info directly. On non-Linux local machines, the extension offers to add itself to `remote.SSH.defaultExtensions` for auto-install on remote servers.
+> **Note**: The monitored system must be **Linux**. On remote connections (SSH / WSL / Dev Container), the extension runs in the workspace extension host. On local Linux, it reads system information directly. On non-Linux local machines, it reminds you to install the VSIX in the remote Linux extension host.
+
+This fork's Extension ID is `ryjs140.ssh-monitor`, separate from the upstream extension identity.
 
 ### First launch
 
-- **Remote-SSH / local non-Linux**: The extension offers to add itself to `remote.SSH.defaultExtensions` so it auto-installs on every server you connect to.
+- **Windows / local non-Linux**: The extension reminds you to install the VSIX in the Remote SSH Linux extension host. `remote.SSH.defaultExtensions` installs Marketplace versions, so use **Install from VSIX...** for this local build.
 - **Local Linux**: The extension activates immediately and monitors the local system.
 
 ## Configuration
 
-All settings are accessible via the **Settings** button in the sidebar panel. You can also edit `settings.json` directly:
+All settings are accessible via the **Settings** button in the SSH Monitor panel. The existing `sysmonitor.*` settings namespace is retained for compatibility. You can also edit `settings.json` directly:
 
 ```jsonc
 {
@@ -114,10 +110,6 @@ All settings are accessible via the **Settings** button in the sidebar panel. Yo
 - NVIDIA GPU monitoring requires `nvidia-smi`
 - SSH traffic monitoring requires `ss` (remote connections only)
 
-## Contributors
-
-<a href="https://github.com/lcx-0504" title="Author"><img src="https://github.com/lcx-0504.png" width="50" style="border-radius:50%" alt="lcx-0504"/></a>
-<a href="https://github.com/klay7w" title="Helped fix GPU refresh stability"><img src="https://github.com/klay7w.png" width="50" style="border-radius:50%" alt="klay7w"/></a>
 
 ## License
 

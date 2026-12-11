@@ -1,16 +1,10 @@
-# System Monitor — 系统监控
+# SSH Monitor
 
-[![VS Marketplace](https://vsmarketplacebadges.dev/version/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
-[![Downloads](https://vsmarketplacebadges.dev/downloads-short/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
-[![Rating](https://vsmarketplacebadges.dev/rating-star/LiChenxi.sysmonitor.svg)](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor)
-[![Open VSX](https://img.shields.io/open-vsx/v/LiChenxi/sysmonitor)](https://open-vsx.org/extension/LiChenxi/sysmonitor)
-[![Open VSX Downloads](https://img.shields.io/open-vsx/dt/LiChenxi/sysmonitor)](https://open-vsx.org/extension/LiChenxi/sysmonitor)
-[![GitHub Stars](https://img.shields.io/github/stars/lcx-0504/sysmonitor)](https://github.com/lcx-0504/sysmonitor)
-[![License](https://img.shields.io/github/license/lcx-0504/sysmonitor)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-轻量级 VS Code / Cursor 扩展，在远程/本地 **Linux**（Remote-SSH、WSL、Dev Container、本地 Linux 等）上监控系统资源。
+个人维护的 VS Code 扩展，主要用于 **Windows VS Code 通过 Remote SSH 监控 Linux 主机**。也支持 WSL、Dev Container 和本地 Linux。本 fork 基于 [System Monitor](https://github.com/lcx-0504/sysmonitor)。
 
-![性能面板](https://raw.githubusercontent.com/lcx-0504/sysmonitor/main/screenshots/perf.png)
+![性能面板](./screenshots/perf.png)
 
 ## 功能
 
@@ -30,7 +24,7 @@
 
 ### 进程管理器
 
-![进程管理器](https://raw.githubusercontent.com/lcx-0504/sysmonitor/main/screenshots/procs.png)
+![进程管理器](./screenshots/procs.png)
 
 - 按 **CPU**、**内存** 或 **GPU** 排序
 - 搜索进程名、PID、用户或命令（`GPU0` / `#0` 语法按卡筛选）
@@ -38,7 +32,7 @@
 
 ### 设置面板
 
-![设置](https://raw.githubusercontent.com/lcx-0504/sysmonitor/main/screenshots/settings.png)
+![设置](./screenshots/settings.png)
 
 - **刷新间隔** — 1秒 / 2秒 / 5秒 / 10秒
 - **状态栏** — 开关、位置（左/右）、优先级、选择显示指标
@@ -47,20 +41,22 @@
 
 ## 快速开始
 
-1. 从 [Marketplace](https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor) 或 [Open VSX](https://open-vsx.org/extension/LiChenxi/sysmonitor) 安装扩展
-2. 打开 **Linux** 工作区 — **Remote-SSH**、**WSL**、**Dev Container** 或**本地 Linux** 桌面
-3. 侧边栏图标和状态栏指标自动出现
+1. 在仓库根目录运行 `npx @vscode/vsce package` 生成 VSIX。
+2. 在 VS Code 中运行 **Extensions: Install from VSIX...** 并选择生成的文件。使用 Remote SSH 时，请将扩展安装到远程扩展主机。
+3. 连接到 **Linux** 工作区（**Remote-SSH**、**WSL**、**Dev Container** 或本地 Linux）。状态栏指标会自动启动，无需先打开面板。
 
-> **注意**：系统必须是 **Linux**。远程连接（SSH / WSL / Dev Container）时，扩展在远程扩展主机中运行。本地 Linux 上直接读取系统信息。在非 Linux 本地机器上，扩展会提示将自身添加到 `remote.SSH.defaultExtensions` 以便在远程服务器上自动安装。
+> **注意**：被监控系统必须是 **Linux**。远程连接（SSH / WSL / Dev Container）时，扩展在 workspace 扩展主机中运行。本地 Linux 上直接读取系统信息。在非 Linux 本地机器上，扩展会提示将 VSIX 安装到远程扩展主机。
+
+此 fork 的完整 Extension ID 为 `ryjs140.ssh-monitor`，与上游扩展身份相互独立。
 
 ### 首次启动
 
-- **Remote-SSH / 本地非 Linux**：扩展会提示将自身添加到 `remote.SSH.defaultExtensions`，这样每次连接服务器都会自动安装。
+- **Windows / 本地非 Linux**：扩展会提示将 VSIX 安装到 Remote SSH 的 Linux 扩展主机。`remote.SSH.defaultExtensions` 安装的是 Marketplace 版本，因此本地构建请使用**从 VSIX 安装...**。
 - **本地 Linux**：扩展立即激活并监控本地系统。
 
 ## 配置
 
-所有设置都可通过侧边栏的**设置**按钮操作，也可直接编辑 `settings.json`：
+所有设置都可通过 SSH Monitor 面板中的**设置**按钮操作。为兼容现有用户，设置 namespace 仍为 `sysmonitor.*`。也可直接编辑 `settings.json`：
 
 ```jsonc
 {
@@ -111,13 +107,6 @@
 - Linux（远程或本地）
 - NVIDIA GPU 监控需要 `nvidia-smi`
 - SSH 流量监控需要 `ss`（仅远程连接）
-
-## 贡献者
-
-## 贡献者
-
-<a href="https://github.com/lcx-0504" title="作者"><img src="https://github.com/lcx-0504.png" width="50" style="border-radius:50%" alt="lcx-0504"/></a>
-<a href="https://github.com/klay7w" title="协助修复 GPU 刷新稳定性"><img src="https://github.com/klay7w.png" width="50" style="border-radius:50%" alt="klay7w"/></a>
 
 ## 许可
 

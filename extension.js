@@ -48,6 +48,42 @@ function getCpuPercent() {
   }
 }
 
+// Linux exposes temperatures in millidegrees Celsius. Only use CPU sensors;
+// motherboard, NVMe and GPU readings must not be reported as CPU temperature.
+function getCpuTemperature() {
+  const read = file => { try { return fs.readFileSync(file, 'utf8').trim(); } catch { return ''; } };
+  const list = dir => { try { return fs.readdirSync(dir); } catch { return []; } };
+  const degrees = file => {
+    const raw = read(file);
+    if (!raw) return null;
+    const value = Number(raw) / 1000;
+    return Number.isFinite(value) && value > 0 && value < 150 ? value : null;
+  };
+  const values = [];
+  for (const entry of list('/sys/class/hwmon').filter(n => /^hwmon\d+$/.test(n))) {
+    const dir = '/sys/class/hwmon/' + entry;
+    const name = read(dir + '/name');
+    const cpuDriver = /^(coretemp|k10temp|zenpower|cpu_thermal|cpu-thermal)$/i.test(name);
+    for (const input of list(dir).filter(n => /^temp\d+_input$/.test(n))) {
+      const label = read(dir + '/' + input.replace('_input', '_label'));
+      if (!cpuDriver && !/^(CPU(?:\b|[_ -])|Package id \d+|Tdie$|Tctl$|Tccd\d+$)/i.test(label)) continue;
+      const value = degrees(dir + '/' + input);
+      if (value !== null) values.push(value);
+    }
+  }
+  if (!values.length) {
+    for (const entry of list('/sys/class/thermal').filter(n => /^thermal_zone\d+$/.test(n))) {
+      const dir = '/sys/class/thermal/' + entry;
+      if (!/^(x86_pkg_temp|cpu[-_]thermal|cpu[-_]temp|cpu)$/i.test(read(dir + '/type'))) continue;
+      const value = degrees(dir + '/temp');
+      if (value !== null) values.push(value);
+    }
+  }
+  // Show the hottest package/core across sockets rather than hiding a hot CPU
+  // behind an average. Missing sensors remain explicitly unavailable.
+  return values.length ? Math.round(Math.max(...values) * 10) / 10 : null;
+}
+
 function getMemInfo() {
   try {
     const raw = fs.readFileSync('/proc/meminfo', 'utf8');
@@ -344,14 +380,17 @@ function getWebviewHtml(nonce, initCfg) {
   body { font-family: var(--vscode-font-family, sans-serif); font-size: 12px; color: var(--text); padding: 0; background: var(--card-bg); display: flex; flex-direction: column; }
 
   /* ── 顶部栏 ── */
-  .topbar { display: flex; align-items: center; padding: 6px var(--gap); border-bottom: 1px solid var(--border); background: var(--card-bg); z-index: 10; gap: 4px; flex-wrap: wrap; row-gap: 4px; flex-shrink: 0; }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding: 6px var(--gap); border-bottom: 1px solid var(--border); background: var(--card-bg); z-index: 10; gap: 4px; flex-shrink: 0; }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 4px; min-width: max-content; }
+  .topbar-left { grid-column: 1; grid-row: 1; justify-self: start; position: relative; z-index: 1; }
   .tb { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; font-size: 10px; cursor: pointer; font-family: inherit; white-space: nowrap; }
   .tb:hover { border-color: var(--accent); }
   .tb.on { background: var(--accent); color: var(--vscode-button-foreground, #fff); border-color: var(--accent); }
   .tb.mini { padding: 1px 5px; font-size: 9px; }
-  .spacer { flex: 1; min-width: 0; }
-  .topbar-info { font-size: 10px; color: var(--muted); white-space: nowrap; }
-  .topbar-right { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+  .topbar-right { grid-column: 2; grid-row: 1; justify-self: end; position: relative; z-index: 1; }
+  @media (max-width: 312px) {
+    .topbar { grid-template-columns: 1fr auto; padding-left: 4px; padding-right: 4px; }
+  }
 
   .tab-content { padding: var(--gap); display: none; flex: 1; overflow-y: auto; min-height: 0; }
   .tab-content.active { display: block; }
@@ -368,8 +407,6 @@ function getWebviewHtml(nonce, initCfg) {
   .modal-body { flex: 1; overflow-y: auto; padding: 12px; min-height: 0; }
   .flex-1 { flex: 1; }
   .copyright { text-align: center; font-size: 9px; color: var(--muted); margin-top: 8px; opacity: .5; line-height: 1.6; }
-  .copyright a { color: var(--muted); text-decoration: none; }
-  .copyright a:hover { text-decoration: underline; }
   .modal-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
   .modal-tab-content { display: none; }
   .modal-tab-content.active { display: block; }
@@ -427,8 +464,8 @@ function getWebviewHtml(nonce, initCfg) {
   .bar-label > span:first-child { flex-shrink: 0; white-space: nowrap; }
   .bar-label > span:nth-child(2) { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .ltr-ellipsis { direction: rtl; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .gpu-stats { display: flex; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 4px; overflow: hidden; }
-  .gpu-stats span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .gpu-stats { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); margin-top: 4px; overflow: hidden; }
+  .gpu-stats > span { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; min-width: 0; }
   .gpu-stats b { color: var(--text); font-weight: 500; }
   .gpu-pct { font-size: 10px; font-weight: 600; flex-shrink: 0; white-space: nowrap; }
   .gpu-mem-wrap { display: flex; gap: 4px; overflow: hidden; min-width: 0; align-items: baseline; color: var(--text); }
@@ -503,10 +540,10 @@ function getWebviewHtml(nonce, initCfg) {
 
 <!-- ── 顶栏 ── -->
 <div class="topbar">
-  <button class="tb on" id="tab-perf-btn">性能</button>
-  <button class="tb" id="tab-proc-btn">进程</button>
-  <div class="spacer"></div>
-  <span class="topbar-info" id="updated">--</span>
+  <div class="topbar-left">
+    <button class="tb on" id="tab-perf-btn">性能</button>
+    <button class="tb" id="tab-proc-btn">进程</button>
+  </div>
   <div class="topbar-right">
     <button class="tb on" id="pause-btn">运行中</button>
     <button class="tb on" id="settings-btn">设置</button>
@@ -534,7 +571,7 @@ function getWebviewHtml(nonce, initCfg) {
     <div class="sett-label" id="sett-display-label">显示</div>
     <div id="sett-display-body"></div>
   </div>
-  <div class="copyright">v${pkg.version} · © ${new Date().getFullYear()} Li Chenxi · ${pkg.license}<br><a href="https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor">Marketplace</a> · <a href="https://open-vsx.org/extension/LiChenxi/sysmonitor">Open VSX</a> · <a href="https://github.com/lcx-0504/sysmonitor">GitHub</a></div>
+  <div class="copyright">SSH Monitor · v${pkg.version} · ${pkg.license}</div>
   </div>
 </div>
 </div>
@@ -549,6 +586,7 @@ function getWebviewHtml(nonce, initCfg) {
     <div class="detail-row"><span id="l-1m">1 分钟</span><span id="load-1">--</span></div>
     <div class="detail-row"><span id="l-5m">5 分钟</span><span id="load-5">--</span></div>
     <div class="detail-row"><span id="l-15m">15 分钟</span><span id="load-15">--</span></div>
+    <div class="detail-row"><span id="l-cpu-temp">温度</span><span id="cpu-temp">--</span></div>
   </div>
   <div class="card">
     <svg class="spark-bg" id="ram-spark" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="ram-spark-area" /></svg>
@@ -632,7 +670,7 @@ function getWebviewHtml(nonce, initCfg) {
   function setLang(lang) {
     zh = lang && lang.startsWith('zh');
     T = zh
-      ? { min:' 分钟',cores:' 核',used:'已用',avail:'可用',total:'总计',srvNet:'服务器网络',net:'网络',localSSH:'本机 SSH',up:'↑ 上传',down:'↓ 下载',selAll:'全选空闲',clear:'清除',copyEnv:'复制环境变量',detecting:'检测中…',noGpu:'未检测到 NVIDIA GPU',updAt:'更新于 ',utilLabel:'利用率',memLabel:'显存',tempLabel:'温度',pwLabel:'功耗',
+      ? { min:' 分钟',cores:' 核',used:'已用',avail:'可用',total:'总计',srvNet:'服务器网络',net:'网络',localSSH:'本机 SSH',up:'↑ 上传',down:'↓ 下载',selAll:'全选空闲',clear:'清除',copyEnv:'复制环境变量',detecting:'检测中…',noGpu:'未检测到 NVIDIA GPU',utilLabel:'利用率',memLabel:'显存',tempLabel:'温度',pwLabel:'功耗',
           perfTab:'性能',procTab:'进程',settBtn:'设置',running:'运行中',stopped:'已暂停',enabled:'已开启',disabled:'已关闭',settTitle:'设置',interval:'刷新间隔',statusBar:'状态栏',barToggle:'显示状态栏',barAlign:'位置',barPriority:'优先级',barPriorityTip:'数字越大越靠左（左侧）或越靠右（右侧），默认 10',close:'关闭',
           netLabel:'网络速率',gpuLabel:'GPU',
           scopeOff:'关',scopeSummary:'总览',scopeCard:'指定卡',scopeMy:'我的卡',metUtil:'仅利用率',metVram:'仅显存',metBoth:'全部显示',
@@ -641,7 +679,7 @@ function getWebviewHtml(nonce, initCfg) {
           diskLabel:'磁盘',diskUsage:'磁盘容量',diskIO:'磁盘速率',diskIORead:'仅读',diskIOWrite:'仅写',diskNoData:'无磁盘数据',diskFilter:'挂载过滤',diskDefault:'默认',diskMore:'更多',diskAll:'全部',diskCustom:'自定义',diskShowVirtual:'排除虚拟 FS',diskShowVirtualTip:'tmpfs, sysfs, proc, devtmpfs 等',diskExcludeFs:'排除 FS 类型',diskExcludeFsTip:'如 vfat, ntfs, fuse 等文件系统类型',diskExcludePath:'排除路径前缀',diskExcludePathTip:'如 /proc, /sys, /run 等挂载路径',diskHideParent:'仅显示叶子挂载点',diskHideParentTip:'例: /autodl-fs 和 /autodl-fs/data 同时存在时只显示 /autodl-fs/data（适用于 AutoDL 等平台）',
           displayLabel:'显示',chartsToggle:'卡片背景图表',sparkLabel:'图表时长',tabularNums:'等宽数字',tabularNumsTip:'所有数字宽度一致，布局更稳定，但可能显得略宽松',
           pcpu:'CPU',pmem:'内存',pgpu:'GPU',ppid:'PID',puser:'用户',pname:'进程名',pcpuPct:'CPU%',pmemCol:'内存',pgpuCol:'GPU',pcount:'共 {n} 进程',pnoGpu:'—',pcmd:'命令',filterHint:'搜索进程...' }
-      : { min:' min',cores:' cores',used:'Used',avail:'Avail',total:'Total',srvNet:'Server Net',net:'Network',localSSH:'Local SSH',up:'↑ Up',down:'↓ Down',selAll:'Select All',clear:'Clear',copyEnv:'Copy Env Var',detecting:'Detecting…',noGpu:'No NVIDIA GPU detected',updAt:'Updated ',utilLabel:'Util',memLabel:'VRAM',tempLabel:'Temp',pwLabel:'Power',
+      : { min:' min',cores:' cores',used:'Used',avail:'Avail',total:'Total',srvNet:'Server Net',net:'Network',localSSH:'Local SSH',up:'↑ Up',down:'↓ Down',selAll:'Select All',clear:'Clear',copyEnv:'Copy Env Var',detecting:'Detecting…',noGpu:'No NVIDIA GPU detected',utilLabel:'Util',memLabel:'VRAM',tempLabel:'Temp',pwLabel:'Power',
           perfTab:'Perf',procTab:'Procs',settBtn:'Settings',running:'Running',stopped:'Paused',enabled:'Enabled',disabled:'Disabled',settTitle:'Settings',interval:'Refresh Interval',statusBar:'Status Bar',barToggle:'Show Status Bar',barAlign:'Position',barPriority:'Priority',barPriorityTip:'Higher = closer to the edge. Default: 10',close:'Close',
           netLabel:'Network',gpuLabel:'GPU',
           scopeOff:'Off',scopeSummary:'Summary',scopeCard:'Card',scopeMy:'My Card',metUtil:'Util Only',metVram:'VRAM Only',metBoth:'All',
@@ -653,6 +691,7 @@ function getWebviewHtml(nonce, initCfg) {
     document.getElementById('l-1m').textContent = '1' + T.min;
     document.getElementById('l-5m').textContent = '5' + T.min;
     document.getElementById('l-15m').textContent = '15' + T.min;
+    document.getElementById('l-cpu-temp').textContent = T.tempLabel;
     document.getElementById('l-used').textContent = T.used;
     document.getElementById('l-avail').textContent = T.avail;
     document.getElementById('l-total').textContent = T.total;
@@ -748,6 +787,12 @@ function getWebviewHtml(nonce, initCfg) {
     document.getElementById('load-1').textContent = d.load1 + ' / ' + d.cpuCores + T.cores;
     document.getElementById('load-5').textContent = d.load5 + ' / ' + d.cpuCores + T.cores;
     document.getElementById('load-15').textContent = d.load15 + ' / ' + d.cpuCores + T.cores;
+    var cpuTemp = document.getElementById('cpu-temp');
+    var hasCpuTemp = typeof d.cpuTemp === 'number' && Number.isFinite(d.cpuTemp);
+    cpuTemp.textContent = hasCpuTemp ? d.cpuTemp + ' °C' : (zh ? '不可用' : 'N/A');
+    cpuTemp.title = hasCpuTemp
+      ? (zh ? 'CPU 传感器最高温度' : 'Highest CPU sensor temperature')
+      : (zh ? '系统未暴露可读的 CPU 温度传感器' : 'No readable CPU temperature sensor exposed by the system');
     pushHist(cpuHist, d.cpu);
     renderSpark(document.getElementById('cpu-spark-area'), null, cpuHist, 100, sparkColor(d.cpu));
 
@@ -931,7 +976,6 @@ function getWebviewHtml(nonce, initCfg) {
       gpuBody.style.display = 'none';
     }
 
-    document.getElementById('updated').textContent = T.updAt + new Date().toLocaleTimeString();
   });
 
   // ── GPU 胶囊 ──
@@ -1572,9 +1616,37 @@ function getProcessData() {
 }
 
 class MonitorViewProvider {
-  constructor(ctx) { this._view = null; this._ctx = ctx; this._interval = 2000; this._paused = false; }
+  constructor(ctx) {
+    this._view = null;
+    this._ctx = ctx;
+    this._interval = 2000;
+    this._paused = false;
+    this._timer = null;
+    this._diskTimer = null;
+    this._started = false;
+    this._disposed = false;
+    this._tick = this._tick.bind(this);
+  }
+
+  start() {
+    if (this._started || this._disposed) return;
+    this._started = true;
+    const cfg = getConfig();
+    this._interval = cfg.interval * 1000;
+
+    // The single sampling loop starts during activation, independently of the Webview.
+    this._tick();
+    // Load the initial disk snapshot asynchronously so the first status bar update
+    // is not delayed by findmnt/df. It uses the same parser and fallback as later refreshes.
+    refreshDiskCache(cfg.diskCfg, () => { if (!this._disposed && !this._paused) this._tick(); });
+    _onGpuReady = () => { if (!this._disposed && !this._paused) this._tick(); };
+    _onChainDone = () => { if (!this._disposed && !this._paused) this._tick(); };
+    this._setSamplerTimer(this._interval);
+    this._diskTimer = setInterval(() => { refreshDiskCache(getConfig().diskCfg); }, 10000);
+  }
 
   resolveWebviewView(view) {
+    if (this._disposed) return;
     this._view = view;
     view.webview.options = { enableScripts: true };
     const nonce = Math.random().toString(36).slice(2, 18);
@@ -1613,77 +1685,82 @@ class MonitorViewProvider {
       }
     });
 
-    const tick = () => {
-      if (!this._view || this._paused) return;
-      const _t0 = Date.now();
-      const cpu = getCpuPercent();
-      const mem = getMemInfo();
-      const net = getNetSpeed();
-      const diskIO = getDiskIO();
-      const gpus = getAllGpus();
-      const ssh = getSshTraffic();
-      const loads = os.loadavg();
-      const lang = vscode.env.language;
-      const netData = { rx: net.rx, tx: net.tx, rxStr: fmtBytes(net.rx), txStr: fmtBytes(net.tx) };
-      const diskIOData = { r: diskIO.r, w: diskIO.w, rStr: fmtBytes(diskIO.r), wStr: fmtBytes(diskIO.w), rShort: fmtBytesShort(diskIO.r), wShort: fmtBytesShort(diskIO.w), total: diskIO.r + diskIO.w, totalStr: fmtBytes(diskIO.r + diskIO.w) };
-      const diskCfg = getConfig().diskCfg;
-      let disks = getDiskInfo().map(d => ({ mount: d.mount, usedStr: fmtDiskSize(d.used), totalStr: fmtDiskSize(d.total), pct: d.pct }));
-      if (diskCfg.hideParentMounts !== false) {
-        const mounts = disks.map(d => d.mount);
-        disks = disks.filter(d => d.mount === '/' || !mounts.some(m => m !== d.mount && m.startsWith(d.mount + '/')));
-      }
-      // state-change logging
-      if (gpus.length !== _prevGpuCount) { dbg('GPU: ' + (gpus.length ? gpus.length + ' cards (' + gpus.map(g => g.name).join(', ') + ')' : 'none')); _prevGpuCount = gpus.length; }
-      const sshNow = ssh.isSSH ? 1 : 0;
-      if (sshNow !== _prevSshState) { dbg('SSH: ' + (sshNow ? 'session detected' : 'not in SSH')); _prevSshState = sshNow; }
-      if (disks.length !== _prevDiskCount) { dbg('Disk: ' + disks.length + ' mounts'); _prevDiskCount = disks.length; }
-      const payload = {
-        lang, cpu, cpuCores: CPU_CORES,
-        load1: loads[0].toFixed(2), load5: loads[1].toFixed(2), load15: loads[2].toFixed(2),
-        mem: { percent: mem.percent, usedStr: fmtSize(mem.used), availStr: fmtSize(mem.avail), totalStr: fmtSize(mem.total) },
-        gpus,
-        gpuLoading: gpus.length === 0 && _gpuState === '',
-        net: netData,
-        ssh: ssh.isSSH ? { isSSH: true, tx: ssh.tx, rx: ssh.rx, txStr: fmtBytes(ssh.rx), rxStr: fmtBytes(ssh.tx) } : { isSSH: false },
-        disks,
-        diskIO: diskIOData,
-      };
+    view.onDidDispose(() => {
+      if (this._view === view) this._view = null;
+    });
+
+    // Reuse the existing sampler for an immediate Webview refresh. This does not
+    // create or reset either interval timer.
+    if (this._started) this._tick();
+  }
+
+  _tick() {
+    if (this._disposed || this._paused) return;
+    const _t0 = Date.now();
+    const cpu = getCpuPercent();
+    const mem = getMemInfo();
+    const net = getNetSpeed();
+    const diskIO = getDiskIO();
+    const gpus = getAllGpus();
+    const ssh = getSshTraffic();
+    const loads = os.loadavg();
+    const lang = vscode.env.language;
+    const netData = { rx: net.rx, tx: net.tx, rxStr: fmtBytes(net.rx), txStr: fmtBytes(net.tx) };
+    const diskIOData = { r: diskIO.r, w: diskIO.w, rStr: fmtBytes(diskIO.r), wStr: fmtBytes(diskIO.w), rShort: fmtBytesShort(diskIO.r), wShort: fmtBytesShort(diskIO.w), total: diskIO.r + diskIO.w, totalStr: fmtBytes(diskIO.r + diskIO.w) };
+    const diskCfg = getConfig().diskCfg;
+    let disks = getDiskInfo().map(d => ({ mount: d.mount, usedStr: fmtDiskSize(d.used), totalStr: fmtDiskSize(d.total), pct: d.pct }));
+    if (diskCfg.hideParentMounts !== false) {
+      const mounts = disks.map(d => d.mount);
+      disks = disks.filter(d => d.mount === '/' || !mounts.some(m => m !== d.mount && m.startsWith(d.mount + '/')));
+    }
+    // state-change logging
+    if (gpus.length !== _prevGpuCount) { dbg('GPU: ' + (gpus.length ? gpus.length + ' cards (' + gpus.map(g => g.name).join(', ') + ')' : 'none')); _prevGpuCount = gpus.length; }
+    const sshNow = ssh.isSSH ? 1 : 0;
+    if (sshNow !== _prevSshState) { dbg('SSH: ' + (sshNow ? 'session detected' : 'not in SSH')); _prevSshState = sshNow; }
+    if (disks.length !== _prevDiskCount) { dbg('Disk: ' + disks.length + ' mounts'); _prevDiskCount = disks.length; }
+    const payload = {
+      lang, cpu, cpuCores: CPU_CORES, cpuTemp: getCpuTemperature(),
+      load1: loads[0].toFixed(2), load5: loads[1].toFixed(2), load15: loads[2].toFixed(2),
+      mem: { percent: mem.percent, usedStr: fmtSize(mem.used), availStr: fmtSize(mem.avail), totalStr: fmtSize(mem.total) },
+      gpus,
+      gpuLoading: gpus.length === 0 && _gpuState === '',
+      net: netData,
+      ssh: ssh.isSSH ? { isSSH: true, tx: ssh.tx, rx: ssh.rx, txStr: fmtBytes(ssh.rx), rxStr: fmtBytes(ssh.tx) } : { isSSH: false },
+      disks,
+      diskIO: diskIOData,
+    };
+    if (this._view) {
       this._view.webview.postMessage({ cmd: 'update', payload });
       this._pushProcs();
-      latestData = { cpu, mem: { percent: mem.percent }, net: netData, ssh: payload.ssh, gpus, diskRoot: disks.find(d => d.mount === '/'), diskIO: diskIOData };
-      updateBar();
-      const elapsed = Date.now() - _t0;
-      if (elapsed > 500) dbg('slow tick: ' + elapsed + 'ms  interval=' + this._interval);
-    };
-    this._tick = tick;
+    }
+    latestData = { cpu, mem: { percent: mem.percent }, net: netData, ssh: payload.ssh, gpus, diskRoot: disks.find(d => d.mount === '/'), diskIO: diskIOData };
+    updateBar();
+    const elapsed = Date.now() - _t0;
+    if (elapsed > 500) dbg('slow tick: ' + elapsed + 'ms  interval=' + this._interval);
+  }
 
-    this._interval = cfg.interval * 1000;
-    // 首次同步加载磁盘数据（findmnt 优先，可发现 Docker bind mount；回退到 df）
-    try {
-      const fmOut = execSync('findmnt -l -b -o FSTYPE,SIZE,USED,USE%,TARGET --json 2>/dev/null', { timeout: 3000 }).toString();
-      const r = parseFindmntJson(fmOut, cfg.diskCfg);
-      if (r) _diskCache = r; else throw 0;
-    } catch { try { _diskCache = parseDfOutput(execSync('df -PT --local 2>/dev/null', { timeout: 3000 }).toString(), cfg.diskCfg); } catch { } }
-    tick();
-    // When GPU data arrives for the first time, push an immediate update
-    _onGpuReady = () => { if (this._view && !this._paused) tick(); };
-    // When first chain fully completes (process GPU tags ready), push update + procs
-    _onChainDone = () => { if (this._view && !this._paused) { tick(); } };
-    this._timer = setInterval(tick, this._interval);
-    this._diskTimer = setInterval(() => { refreshDiskCache(getConfig().diskCfg); }, 10000);
-
-    view.onDidDispose(() => {
-      clearInterval(this._timer);
-      clearInterval(this._diskTimer);
-      this._view = null;
-    });
+  _setSamplerTimer(ms) {
+    if (this._timer) clearInterval(this._timer);
+    this._timer = setInterval(this._tick, ms);
   }
 
   _resetTimer(ms) {
     dbg('_resetTimer: ' + ms + 'ms (was ' + this._interval + 'ms)');
     this._interval = ms;
-    clearInterval(this._timer);
-    this._timer = setInterval(this._tick, ms);
+    if (!this._started || this._disposed) return;
+    this._setSamplerTimer(ms);
+  }
+
+  dispose() {
+    if (this._disposed) return;
+    this._disposed = true;
+    if (this._timer) clearInterval(this._timer);
+    if (this._diskTimer) clearInterval(this._diskTimer);
+    this._timer = null;
+    this._diskTimer = null;
+    this._view = null;
+    _onGpuReady = null;
+    _onChainDone = null;
   }
 
   _pushProcs() {
@@ -1705,6 +1782,7 @@ class MonitorViewProvider {
 
 let latestData = {};
 let barRef = null;
+let _activeProvider = null;
 
 function formatBarText(cfg, data) {
   if (cfg.barEnabled === false) return '';
@@ -1779,7 +1857,7 @@ function formatBarText(cfg, data) {
       if (gpuParts.length) parts.push((gpuIcon ? '' : '$(circuit-board) ') + gpuParts.join(' '));
     }
   }
-  return parts.length > 0 ? parts.join('  ') : '$(pulse) Monitor';
+  return parts.length > 0 ? parts.join('  ') : '$(pulse) SSH Monitor';
 }
 
 function updateBar() {
@@ -1791,104 +1869,44 @@ function updateBar() {
 }
 
 function activate(context) {
-  _log = vscode.window.createOutputChannel('System Monitor');
+  _log = vscode.window.createOutputChannel('SSH Monitor');
   context.subscriptions.push(_log);
   dbg('activate');
   const lang = vscode.env.language || '';
   const zh = lang.startsWith('zh');
 
-  if (!vscode.env.remoteName) {
-    if (process.platform === 'linux') {
-      // local Linux → fall through to full monitoring
-      const localDismissed = context.globalState.get('sysmonitor.localLinuxNotifyDismissed', false);
-      const localSshCfg = vscode.workspace.getConfiguration('remote.SSH');
-      const localDefaultExts = (localSshCfg.get('defaultExtensions') || []).map(s => s.toLowerCase());
-      const localAlreadyAdded = localDefaultExts.includes(EXTENSION_ID.toLowerCase());
-      if (!localDismissed && !localAlreadyAdded) {
-        const autoBtn = zh ? '一键加入' : 'Add to SSH default extensions';
-        const dismissBtn = zh ? '不再提醒' : "Don't remind me";
-        vscode.window.showInformationMessage(
-          zh
-            ? 'System Monitor 支持在远程 Linux 环境中运行，是否将扩展 ID 写入到 Remote-SSH 设置以自动安装到服务器？'
-            : 'System Monitor also runs on remote Linux. Add extension ID to Remote-SSH settings to auto-install on servers?',
-          autoBtn, dismissBtn
-        ).then(choice => {
-          if (choice === autoBtn) {
-            const c = vscode.workspace.getConfiguration('remote.SSH');
-            const list = (c.get('defaultExtensions') || []).slice();
-            if (!list.includes(EXTENSION_ID)) {
-              list.push(EXTENSION_ID);
-              c.update('defaultExtensions', list, true).then(() => {
-                context.globalState.update('sysmonitor.localLinuxNotifyDismissed', true);
-                vscode.window.showInformationMessage(zh
-                  ? '已添加 ' + EXTENSION_ID + ' 到 SSH 默认扩展。'
-                  : 'Added ' + EXTENSION_ID + ' to SSH default extensions.');
-              });
-            }
-          } else if (choice === dismissBtn) {
-            context.globalState.update('sysmonitor.localLinuxNotifyDismissed', true);
-          }
-        });
-      } else if (!localDismissed && localAlreadyAdded) {
-        context.globalState.update('sysmonitor.localLinuxNotifyDismissed', true);
-      }
-    } else {
-      const dismissed = context.globalState.get('sysmonitor.notifyDismissed', false);
-      const sshCfg = vscode.workspace.getConfiguration('remote.SSH');
-      const defaultExts = (sshCfg.get('defaultExtensions') || []).map(s => s.toLowerCase());
-      const alreadyAdded = defaultExts.includes(EXTENSION_ID.toLowerCase());
-
-      if (!dismissed && !alreadyAdded) {
-        const autoBtn = zh ? '一键加入' : 'Add to SSH default extensions';
-        const dismissBtn = zh ? '不再提醒' : "Don't remind me";
-        vscode.window.showInformationMessage(
-          zh
-            ? 'System Monitor 仅支持远程/本地 Linux 环境中运行。是否将扩展 ID 写入到 Remote-SSH 设置以自动安装到服务器？'
-            : 'System Monitor runs on remote/local Linux only. Add extension ID to Remote-SSH settings to auto-install on servers?',
-          autoBtn, dismissBtn
-        ).then(choice => {
-          if (choice === autoBtn) {
-            const c = vscode.workspace.getConfiguration('remote.SSH');
-            const list = (c.get('defaultExtensions') || []).slice();
-            if (!list.includes(EXTENSION_ID)) {
-              list.push(EXTENSION_ID);
-              c.update('defaultExtensions', list, true).then(() => {
-                context.globalState.update('sysmonitor.notifyDismissed', true);
-                vscode.window.showInformationMessage(zh
-                  ? '已添加 ' + EXTENSION_ID + ' 到 SSH 默认扩展。'
-                  : 'Added ' + EXTENSION_ID + ' to SSH default extensions.');
-              });
-            }
-          } else if (choice === dismissBtn) {
-            context.globalState.update('sysmonitor.notifyDismissed', true);
-          }
-        });
-      } else if (!dismissed && alreadyAdded) {
-        context.globalState.update('sysmonitor.notifyDismissed', true);
-        vscode.window.showInformationMessage(zh
-          ? 'System Monitor 已在 SSH 默认扩展列表中，下次连接 Linux 服务器时将自动安装。'
-          : 'System Monitor is already in your SSH default extensions and will auto-install on Linux servers.');
-      }
-      context.subscriptions.push(
-        vscode.commands.registerCommand('sysmonitor.openPanel', () => {
-          vscode.window.showInformationMessage(zh
-            ? 'System Monitor 仅在远程/本地 Linux 环境中运行，连接到远程 Linux 服务器、WSL、Linux 容器等以开始使用。'
-            : 'System Monitor runs on remote/local Linux only. Connect to a remote Linux server, WSL, Linux container, etc. to get started.');
-        })
-      );
-      return;
+  if (!vscode.env.remoteName && process.platform !== 'linux') {
+    const dismissed = context.globalState.get('sshMonitor.remoteInstallHintDismissed', false);
+    const dismissBtn = zh ? '不再提醒' : "Don't remind me";
+    if (!dismissed) {
+      vscode.window.showInformationMessage(
+        zh
+          ? 'SSH Monitor 需要安装在 Remote SSH 的 Linux 扩展主机中。连接服务器后，请在该窗口运行“从 VSIX 安装...”。Extension ID: ' + EXTENSION_ID
+          : 'SSH Monitor must be installed in the Remote SSH Linux extension host. Connect first, then run “Install from VSIX...” in that window. Extension ID: ' + EXTENSION_ID,
+        dismissBtn
+      ).then(choice => {
+        if (choice === dismissBtn) context.globalState.update('sshMonitor.remoteInstallHintDismissed', true);
+      });
     }
+    context.subscriptions.push(
+      vscode.commands.registerCommand('ssh-monitor.openPanel', () => {
+        vscode.window.showInformationMessage(zh
+          ? 'SSH Monitor 需要在 Remote SSH 的 Linux 扩展主机中运行。'
+          : 'SSH Monitor must run in the Remote SSH Linux extension host.');
+      })
+    );
+    return;
   }
 
   if (process.platform !== 'linux') {
     context.subscriptions.push(
-      vscode.window.registerWebviewViewProvider('sysmonitor.panel', {
+      vscode.window.registerWebviewViewProvider('ssh-monitor.panel', {
         resolveWebviewView(view) {
           const nonce = Math.random().toString(36).slice(2, 18);
           const title = zh ? '仅支持 Linux' : 'Linux only';
           const body = zh
             ? '当前远程环境不是 Linux（' + process.platform + '），本扩展无法采集系统指标。请在 Linux 服务器、WSL、Linux 容器或本地 Linux 中使用。'
-            : 'This remote is not Linux (' + process.platform + '). System Monitor requires Linux. Use a Linux server, WSL, Linux container, or local Linux.';
+            : 'This remote is not Linux (' + process.platform + '). SSH Monitor requires Linux. Use a Linux server, WSL, Linux container, or local Linux.';
           view.webview.html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}';">
 <style nonce="${nonce}">body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);padding:16px;font-size:12px;line-height:1.6}h3{margin:0 0 10px;font-size:13px}p{color:var(--vscode-descriptionForeground);margin:0}</style></head><body>
@@ -1897,28 +1915,27 @@ function activate(context) {
       })
     );
     context.subscriptions.push(
-      vscode.commands.registerCommand('sysmonitor.openPanel', () => {
-        vscode.commands.executeCommand('workbench.view.extension.sysmonitor-container');
+      vscode.commands.registerCommand('ssh-monitor.openPanel', () => {
+        vscode.commands.executeCommand('workbench.view.extension.ssh-monitor-container');
       })
     );
     return;
   }
 
   const provider = new MonitorViewProvider(context);
-  context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('sysmonitor.panel', provider, {
-      webviewOptions: { retainContextWhenHidden: true },
-    })
-  );
+  _activeProvider = provider;
+  context.subscriptions.push(new vscode.Disposable(() => {
+    provider.dispose();
+    if (_activeProvider === provider) _activeProvider = null;
+  }));
 
   const initCfg = getConfig().barCfg;
   const initAlign = initCfg.alignment === 'right' ? vscode.StatusBarAlignment.Right : vscode.StatusBarAlignment.Left;
   const initPri = typeof initCfg.priority === 'number' ? initCfg.priority : 10;
   let bar = vscode.window.createStatusBarItem(initAlign, initPri);
-  bar.command = 'sysmonitor.openPanel';
-  bar.tooltip = 'System Monitor';
+  bar.command = 'ssh-monitor.openPanel';
+  bar.tooltip = 'SSH Monitor';
   barRef = bar;
-  if (initCfg.barEnabled !== false) bar.show();
   context.subscriptions.push(bar);
 
   function recreateBar() {
@@ -1928,8 +1945,8 @@ function activate(context) {
     if (bar.alignment === align && bar.priority === pri) return;
     bar.dispose();
     bar = vscode.window.createStatusBarItem(align, pri);
-    bar.command = 'sysmonitor.openPanel';
-    bar.tooltip = 'System Monitor';
+    bar.command = 'ssh-monitor.openPanel';
+    bar.tooltip = 'SSH Monitor';
     barRef = bar;
     context.subscriptions.push(bar);
     updateBar();
@@ -1953,11 +1970,23 @@ function activate(context) {
   }));
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('sysmonitor.openPanel', () => {
-      vscode.commands.executeCommand('workbench.view.extension.sysmonitor-container');
+    vscode.commands.registerCommand('ssh-monitor.openPanel', () => {
+      vscode.commands.executeCommand('workbench.view.extension.ssh-monitor-container');
     })
   );
+
+  context.subscriptions.push(
+    vscode.window.registerWebviewViewProvider('ssh-monitor.panel', provider, {
+      webviewOptions: { retainContextWhenHidden: true },
+    })
+  );
+  provider.start();
 }
 
-function deactivate() { }
+function deactivate() {
+  if (_activeProvider) _activeProvider.dispose();
+  _activeProvider = null;
+  if (barRef) barRef.dispose();
+  barRef = null;
+}
 module.exports = { activate, deactivate };

@@ -1,8 +1,8 @@
 {
-  "displayName": "System Monitor",
-  "description": "Remote/Local Linux system monitor — CPU / GPU / RAM / Network",
-  "viewTitle": "System Monitor",
-  "viewName": "System Monitor",
+  "displayName": "SSH Monitor",
+  "description": "Monitor Linux system resources in VS Code Remote SSH — CPU / GPU / RAM / Network",
+  "viewTitle": "SSH Monitor",
+  "viewName": "SSH Monitor",
   "procsName": "Processes",
-  "cmdOpen": "System Monitor: Open Panel"
+  "cmdOpen": "SSH Monitor: Open Panel"
 }
