@@ -65,7 +65,7 @@ async function activate({ platform, remoteName, extensionKind = 2, language = 'z
   vm.runInNewContext(source, sandbox, { filename: 'src/extension.js' });
   const subscriptions = [];
   await sandbox.module.exports.activate({ subscriptions, extension: { extensionKind }, workspaceState: createMemento(), globalState: createMemento() });
-  const provider = vscode.fake.viewProviders.get('sysmonitor.panel').provider;
+  const provider = vscode.fake.viewProviders.get('ssh-monitor.panel').provider;
   let html = '';
   if (provider.resolveWebviewView && !realConfig) {
     const view = vscode.fake.createView();
@@ -147,7 +147,7 @@ for (const platform of ['darwin', 'win32', 'linux']) {
     assert.equal(result.statusBarItems.length, 0);
     assert.match(result.html, /请在远程环境中运行扩展/);
     assert.doesNotMatch(result.html, /当前远程环境不是 Linux/);
-    assert.equal(result.contexts.get('sysmonitor.sidebarFixedActive'), false);
+    assert.equal(result.contexts.get('ssh-monitor.sidebarFixedActive'), false);
   });
 }
 
@@ -159,7 +159,7 @@ test('a non-Linux remote workspace still displays the platform requirement', asy
 
 test('local-host installation guidance is localized in English', async () => {
   const result = await activate({ platform: 'linux', remoteName: 'ssh-remote', extensionKind: 1, language: 'en' });
-  assert.match(result.html, /System Monitor is running locally/);
+  assert.match(result.html, /SSH Monitor is running locally/);
   assert.doesNotMatch(result.html, /This remote is not Linux/);
 });
 
@@ -178,8 +178,8 @@ test('every mode registers exactly the contributed commands and leaves hidden vi
     const result = await activate(mode);
     assert.deepEqual([...result.commands.keys()].sort(), contributed, JSON.stringify(mode));
     for (const command of contributed) assert.equal(typeof result.commands.get(command), 'function', JSON.stringify(mode) + ' ' + command);
-    assert.equal(result.vscode.fake.viewProviders.get('sysmonitor.panel').options, undefined, JSON.stringify(mode));
-    assert.equal(typeof result.vscode.fake.serializers.get('sysmonitor.editor').deserializeWebviewPanel, 'function', JSON.stringify(mode));
+    assert.equal(result.vscode.fake.viewProviders.get('ssh-monitor.panel').options, undefined, JSON.stringify(mode));
+    assert.equal(typeof result.vscode.fake.serializers.get('ssh-monitor.editor').deserializeWebviewPanel, 'function', JSON.stringify(mode));
   }
 });
 
@@ -188,7 +188,7 @@ test('context keys are declared once, all used by manifest when clauses, and the
   const manifest = require('../package.json');
   const declared = [...Object.values(ACTION_CONTEXTS), ...Object.values(TITLE_CONTEXTS)].sort();
   const clauses = Object.values(manifest.contributes.menus).flat().map((item) => item.when || '').join(' ');
-  const referenced = new Set(clauses.match(/(?<!==\s*)\bsysmonitor\.\w+/g));
+  const referenced = new Set(clauses.match(/(?<!==\s*)\bssh-monitor\.\w+/g));
   assert.deepEqual([...referenced].sort(), declared);
   for (const mode of MODES) {
     const result = await activate(mode);
@@ -198,18 +198,18 @@ test('context keys are declared once, all used by manifest when clauses, and the
 
 test('each mode routes its commands to its provider and leaves the remaining commands inert', async () => {
   const sidebarActions = {
-    'sysmonitor.openEditor': ['moveSidebarDeviceToEditor'],
-    'sysmonitor.openWindow': ['moveSidebarDeviceToEditor', true],
-    'sysmonitor.openTerminal': ['openTerminalForSidebar'],
-    'sysmonitor.openRemoteWindow': ['openRemoteWindowForSidebar'],
-    'sysmonitor.editorTerminal': ['openTerminalForEditor'],
-    'sysmonitor.editorRemoteWindow': ['openRemoteWindowForEditor'],
+    'ssh-monitor.openEditor': ['moveSidebarDeviceToEditor'],
+    'ssh-monitor.openWindow': ['moveSidebarDeviceToEditor', true],
+    'ssh-monitor.openTerminal': ['openTerminalForSidebar'],
+    'ssh-monitor.openRemoteWindow': ['openRemoteWindowForSidebar'],
+    'ssh-monitor.editorTerminal': ['openTerminalForEditor'],
+    'ssh-monitor.editorRemoteWindow': ['openRemoteWindowForEditor'],
   };
   const editorActions = {
-    'sysmonitor.copyToEditor': ['openEditorPanel'],
-    'sysmonitor.copyToWindow': ['openFloatingPanel'],
-    'sysmonitor.editorReturnSidebar': ['returnActiveEditorToSidebar'],
-    'sysmonitor.editorMoveWindow': ['moveActiveEditorToNewWindow'],
+    'ssh-monitor.copyToEditor': ['openEditorPanel'],
+    'ssh-monitor.copyToWindow': ['openFloatingPanel'],
+    'ssh-monitor.editorReturnSidebar': ['returnActiveEditorToSidebar'],
+    'ssh-monitor.editorMoveWindow': ['moveActiveEditorToNewWindow'],
   };
   const routes = [
     [{ platform: 'darwin' }, { ...sidebarActions, ...editorActions }, null],
@@ -225,15 +225,15 @@ test('each mode routes its commands to its provider and leaves the remaining com
       calls.length = 0;
       result.executed.length = 0;
       await handler();
-      if (id === 'sysmonitor.openPanel') {
-        assert.deepEqual(result.executed, [['workbench.view.extension.sysmonitor-container']], JSON.stringify(mode));
+      if (id === 'ssh-monitor.openPanel') {
+        assert.deepEqual(result.executed, [['workbench.view.extension.ssh-monitor-container']], JSON.stringify(mode));
         assert.deepEqual(calls, []);
       } else {
         assert.deepEqual(calls, expected[id] ? [expected[id]] : [], JSON.stringify(mode) + ' ' + id);
       }
     }
     if (contexts) {
-      for (const [key, value] of Object.entries(contexts)) assert.equal(result.contexts.get('sysmonitor.' + key), value, JSON.stringify(mode) + ' ' + key);
+      for (const [key, value] of Object.entries(contexts)) assert.equal(result.contexts.get('ssh-monitor.' + key), value, JSON.stringify(mode) + ' ' + key);
     }
   }
 });
@@ -254,7 +254,7 @@ test('device manager callbacks reach the multi-device views', async () => {
 test('unsupported environments close restored monitor editors', async () => {
   const result = await activate({ platform: 'darwin', remoteName: 'ssh-remote' });
   const panel = result.vscode.fake.createPanel();
-  await result.vscode.fake.serializers.get('sysmonitor.editor').deserializeWebviewPanel(panel, { page: 'proc' });
+  await result.vscode.fake.serializers.get('ssh-monitor.editor').deserializeWebviewPanel(panel, { page: 'proc' });
   assert.equal(panel.disposed, true);
   assert.deepEqual(panel.webview.htmlHistory, []);
 });

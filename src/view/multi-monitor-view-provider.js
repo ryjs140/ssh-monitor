@@ -7,8 +7,8 @@ const { openSshTerminal } = require('./ssh-terminal');
 const { TO_EXTENSION, TO_WEBVIEW } = require('./protocol');
 const { LOCAL_DEVICE_ID, sshDeviceId, isLocalDeviceId, isSshDeviceId, deviceHost } = require('../domain/device-id');
 
-const STATE_KEY = 'sysmonitor.sidebarDevices';
-const LOCAL_INTRO_DISMISSED_KEY = 'sysmonitor.localIntroDismissed';
+const STATE_KEY = 'ssh-monitor.sidebarDevices';
+const LOCAL_INTRO_DISMISSED_KEY = 'ssh-monitor.localIntroDismissed';
 const SIDEBAR_PAGES = Object.freeze(['perf', 'proc', 'servers']);
 const EDITOR_PAGES = Object.freeze(['perf', 'proc']);
 const RESTORABLE_HOST = /^[^\s\0-][^\s\0]*$/;

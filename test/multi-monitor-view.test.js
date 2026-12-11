@@ -68,8 +68,8 @@ test('sidebar pop-out moves an SSH tab but copies the fixed local device', async
   assert.deepEqual(lastSidebarWrite(remote.workspaceState), emptied);
   assert.deepEqual(commandsOf(remote.view.messages, 'deviceState').at(-1).state, emptied);
   assert.deepEqual(remote.manager.syncs.at(-1).open, ['ssh:campus']);
-  assert.equal(remote.vscode.fake.contexts.get('sysmonitor.sidebarSshActive'), false);
-  assert.equal(remote.vscode.fake.contexts.get('sysmonitor.sidebarFixedActive'), false);
+  assert.equal(remote.vscode.fake.contexts.get('ssh-monitor.sidebarSshActive'), false);
+  assert.equal(remote.vscode.fake.contexts.get('ssh-monitor.sidebarFixedActive'), false);
 
   const local = await popOut(true, { tabs: ['local'], selected: 'local', page: 'perf' });
   await local.moved;
@@ -87,8 +87,8 @@ test('sidebar pop-out moves an SSH tab but copies the fixed local device', async
   const listPage = await popOut(false, campus('servers'));
   await listPage.moved;
   assert.equal(listPage.vscode.fake.panels.length, 0);
-  assert.equal(listPage.vscode.fake.contexts.get('sysmonitor.sidebarSshActive'), false);
-  assert.equal(listPage.vscode.fake.contexts.get('sysmonitor.sidebarFixedActive'), false);
+  assert.equal(listPage.vscode.fake.contexts.get('ssh-monitor.sidebarSshActive'), false);
+  assert.equal(listPage.vscode.fake.contexts.get('ssh-monitor.sidebarFixedActive'), false);
 });
 
 test('server-list Editor actions create duplicate views without moving sidebar tabs', async (t) => {
@@ -116,11 +116,11 @@ test('Editor title actions return the active device to the sidebar or move its w
   } } });
   const { provider, workspaceState } = monitor(t, { vscode, localLinux: true, hosts: ['campus'] });
   await provider.refreshHosts();
-  const editorContexts = () => vscode.fake.journal.filter((entry) => entry.command === 'setContext' && entry.args[0] === 'sysmonitor.editorSshActive');
+  const editorContexts = () => vscode.fake.journal.filter((entry) => entry.command === 'setContext' && entry.args[0] === 'ssh-monitor.editorSshActive');
   const view = await openSidebar(provider, vscode);
   const sshPanel = await openEditor(provider, vscode, campus('proc'), { active: true });
   const localPanel = await openEditor(provider, vscode, { tabs: ['local'], selected: 'local', page: 'perf' }, { active: false });
-  assert.equal(vscode.fake.contexts.get('sysmonitor.editorSshActive'), true);
+  assert.equal(vscode.fake.contexts.get('ssh-monitor.editorSshActive'), true);
   const contextCount = editorContexts().length;
   sshPanel.setState({ active: false });
   assert.equal(editorContexts().length, contextCount);
@@ -147,7 +147,7 @@ test('Editor title actions return the active device to the sidebar or move its w
   assert.deepEqual(commandsOf(view.messages, 'deviceState').at(-1).state, { tabs: ['local', 'ssh:campus'], selected: 'ssh:campus', page: 'proc' });
 
   localPanel.setState({ active: true });
-  assert.equal(vscode.fake.contexts.get('sysmonitor.editorSshActive'), false);
+  assert.equal(vscode.fake.contexts.get('ssh-monitor.editorSshActive'), false);
   await provider.openTerminalForEditor();
   await provider.openRemoteWindowForEditor();
   await provider.returnActiveEditorToSidebar();
@@ -156,9 +156,9 @@ test('Editor title actions return the active device to the sidebar or move its w
   assert.equal(vscode.fake.quickPicks.length, 1);
 
   const lastPanel = await openEditor(provider, vscode, campus(), { active: true });
-  assert.equal(vscode.fake.contexts.get('sysmonitor.editorSshActive'), true);
+  assert.equal(vscode.fake.contexts.get('ssh-monitor.editorSshActive'), true);
   lastPanel.dispose();
-  assert.equal(vscode.fake.contexts.get('sysmonitor.editorSshActive'), false);
+  assert.equal(vscode.fake.contexts.get('ssh-monitor.editorSshActive'), false);
 });
 
 test('server settings restore by default and normalize invalid values', () => {
@@ -192,7 +192,7 @@ test('local sidebars show a one-time server guide and a status-bar scope tip', a
   await view.receive(READY);
   assert.equal(commandsOf(view.messages, 'localIntroDismissed').length, 0);
   await view.receive({ version: 1, cmd: 'dismissLocalIntro' });
-  assert.deepEqual(uiStateStore.writes, [['sysmonitor.localIntroDismissed', true]]);
+  assert.deepEqual(uiStateStore.writes, [['ssh-monitor.localIntroDismissed', true]]);
   assert.equal(view.messages.at(-1).cmd, 'localIntroDismissed');
   assert.equal(readInitialConfig((await openSidebar(provider, vscode, { ready: false })).webview.html).showLocalIntro, false);
 });
@@ -231,7 +231,7 @@ test('native Editor tab uses the selected SSH alias', async (t) => {
   const panel = await provider.openEditorPanel(state);
   assert.equal(panel, vscode.fake.panels[0]);
   assert.equal(panel.title, 'lichenxi_lab007_vps');
-  assert.equal(panel.viewType, 'sysmonitor.editor');
+  assert.equal(panel.viewType, 'ssh-monitor.editor');
 });
 
 test('floating monitor reuses the Editor view and moves it into a native window', async (t) => {
@@ -375,7 +375,7 @@ test('recent workspace falls back to an empty window when history is empty or un
 
 test('local process display preferences are global, validated and broadcast to every ready view', async (t) => {
   const vscode = createFakeVscode();
-  const uiStateStore = createMemento({ 'sysmonitor.processDisplay': { cpu: 'whole', ram: 'invalid' } });
+  const uiStateStore = createMemento({ 'ssh-monitor.processDisplay': { cpu: 'whole', ram: 'invalid' } });
   const { provider } = monitor(t, { vscode, uiStateStore, sidebarState: { ...campus('proc'), processDisplay: { cpu: 'both' } } });
   const initial = { cpu: 'whole', ram: 'size', expandName: false, expandCmd: false };
   const side = await openSidebar(provider, vscode, { ready: false });
@@ -394,7 +394,7 @@ test('local process display preferences are global, validated and broadcast to e
   const expected = { ...initial, expandCmd: true };
   assert.deepEqual(side.messages, [{ cmd: 'uiState', processDisplay: expected }]);
   assert.deepEqual(editor.messages, [{ cmd: 'uiState', processDisplay: expected }]);
-  assert.deepEqual(uiStateStore.writes, [['sysmonitor.processDisplay', expected]]);
+  assert.deepEqual(uiStateStore.writes, [['ssh-monitor.processDisplay', expected]]);
 });
 
 test('local views use only the webview assets as resource roots', async (t) => {
@@ -418,7 +418,7 @@ test('a reshown local sidebar is restored by ready with its device, page, histor
   const vscode = createFakeVscode();
   const { provider } = monitor(t, {
     vscode, manager: createDeviceManager({ devices: new Map([['ssh:campus', device]]) }), sidebarState: campus('proc'), hosts: ['campus'],
-    uiStateStore: createMemento({ 'sysmonitor.localIntroDismissed': true }),
+    uiStateStore: createMemento({ 'ssh-monitor.localIntroDismissed': true }),
   });
   await provider.refreshHosts();
   const view = await openSidebar(provider, vscode);

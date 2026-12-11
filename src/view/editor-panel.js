@@ -3,7 +3,7 @@
 const path = require('node:path');
 const os = require('node:os');
 const ASSET_ROOT = path.join(__dirname, 'assets');
-const MONITOR_CONTAINER_COMMAND = 'workbench.view.extension.sysmonitor-container';
+const MONITOR_CONTAINER_COMMAND = 'workbench.view.extension.ssh-monitor-container';
 let moveQueue = Promise.resolve();
 
 async function getMonitorEditorTitle(vscode) {
@@ -38,8 +38,8 @@ function monitorWebviewOptions(vscode) {
   return { enableScripts: true, localResourceRoots: [vscode.Uri.file(ASSET_ROOT)] };
 }
 
-function createMonitorEditorPanel(vscode, title = 'System Monitor') {
-  return vscode.window.createWebviewPanel('sysmonitor.editor', title, vscode.ViewColumn.Active, monitorWebviewOptions(vscode));
+function createMonitorEditorPanel(vscode, title = 'SSH Monitor') {
+  return vscode.window.createWebviewPanel('ssh-monitor.editor', title, vscode.ViewColumn.Active, monitorWebviewOptions(vscode));
 }
 
 function revealMonitorContainer(vscode) {

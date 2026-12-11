@@ -1,6 +1,6 @@
 'use strict';
 
-const PROCESS_DISPLAY_KEY = 'sysmonitor.processDisplay';
+const PROCESS_DISPLAY_KEY = 'ssh-monitor.processDisplay';
 const PROCESS_DISPLAY_CHOICES = Object.freeze({ cpu: ['core', 'whole', 'both'], ram: ['size', 'percent', 'both'] });
 const PROCESS_DISPLAY_FLAGS = ['expandName', 'expandCmd'];
 const DEFAULT_PROCESS_DISPLAY = Object.freeze({ cpu: 'core', ram: 'size', expandName: false, expandCmd: false });

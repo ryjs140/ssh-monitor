@@ -5,7 +5,7 @@ const { MultiMonitorViewProvider } = require('../src/view/multi-monitor-view-pro
 const { createFakeVscode, createMemento } = require('./fake-vscode');
 const { createSessionFixture } = require('./session-fixture');
 
-const SIDEBAR_STATE_KEY = 'sysmonitor.sidebarDevices';
+const SIDEBAR_STATE_KEY = 'ssh-monitor.sidebarDevices';
 const READY = Object.freeze({ version: 1, cmd: 'ready' });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));

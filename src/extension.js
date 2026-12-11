@@ -13,17 +13,17 @@ const { createTranslator } = require('./i18n');
 const noop = () => {};
 
 const COMMAND_DEFAULTS = Object.freeze({
-  'sysmonitor.openPanel': () => revealMonitorContainer(vscode),
-  'sysmonitor.openEditor': noop,
-  'sysmonitor.openWindow': noop,
-  'sysmonitor.copyToEditor': noop,
-  'sysmonitor.copyToWindow': noop,
-  'sysmonitor.openTerminal': noop,
-  'sysmonitor.openRemoteWindow': noop,
-  'sysmonitor.editorReturnSidebar': noop,
-  'sysmonitor.editorMoveWindow': noop,
-  'sysmonitor.editorTerminal': noop,
-  'sysmonitor.editorRemoteWindow': noop,
+  'ssh-monitor.openPanel': () => revealMonitorContainer(vscode),
+  'ssh-monitor.openEditor': noop,
+  'ssh-monitor.openWindow': noop,
+  'ssh-monitor.copyToEditor': noop,
+  'ssh-monitor.copyToWindow': noop,
+  'ssh-monitor.openTerminal': noop,
+  'ssh-monitor.openRemoteWindow': noop,
+  'ssh-monitor.editorReturnSidebar': noop,
+  'ssh-monitor.editorMoveWindow': noop,
+  'ssh-monitor.editorTerminal': noop,
+  'ssh-monitor.editorRemoteWindow': noop,
 });
 
 let activeConfigStore = null;
@@ -55,8 +55,8 @@ function registerCommands(context, handlers) {
 
 function registerViews(context, configStore, provider) {
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('sysmonitor.panel', provider),
-    vscode.window.registerWebviewPanelSerializer('sysmonitor.editor', {
+    vscode.window.registerWebviewViewProvider('ssh-monitor.panel', provider),
+    vscode.window.registerWebviewPanelSerializer('ssh-monitor.editor', {
       deserializeWebviewPanel: (panel, state) => {
         if (!configStore.getCurrent().servers.restoreTabs) {
           panel.dispose();
@@ -138,16 +138,16 @@ function activateDevices(environment) {
     },
   });
   return {
-    'sysmonitor.openEditor': () => provider.moveSidebarDeviceToEditor(),
-    'sysmonitor.openWindow': () => provider.moveSidebarDeviceToEditor(true),
-    'sysmonitor.copyToEditor': () => provider.openEditorPanel(),
-    'sysmonitor.copyToWindow': () => provider.openFloatingPanel(),
-    'sysmonitor.openTerminal': () => provider.openTerminalForSidebar(),
-    'sysmonitor.openRemoteWindow': () => provider.openRemoteWindowForSidebar(),
-    'sysmonitor.editorReturnSidebar': () => provider.returnActiveEditorToSidebar(),
-    'sysmonitor.editorMoveWindow': () => provider.moveActiveEditorToNewWindow(),
-    'sysmonitor.editorTerminal': () => provider.openTerminalForEditor(),
-    'sysmonitor.editorRemoteWindow': () => provider.openRemoteWindowForEditor(),
+    'ssh-monitor.openEditor': () => provider.moveSidebarDeviceToEditor(),
+    'ssh-monitor.openWindow': () => provider.moveSidebarDeviceToEditor(true),
+    'ssh-monitor.copyToEditor': () => provider.openEditorPanel(),
+    'ssh-monitor.copyToWindow': () => provider.openFloatingPanel(),
+    'ssh-monitor.openTerminal': () => provider.openTerminalForSidebar(),
+    'ssh-monitor.openRemoteWindow': () => provider.openRemoteWindowForSidebar(),
+    'ssh-monitor.editorReturnSidebar': () => provider.returnActiveEditorToSidebar(),
+    'ssh-monitor.editorMoveWindow': () => provider.moveActiveEditorToNewWindow(),
+    'ssh-monitor.editorTerminal': () => provider.openTerminalForEditor(),
+    'ssh-monitor.editorRemoteWindow': () => provider.openRemoteWindowForEditor(),
   };
 }
 
@@ -171,12 +171,12 @@ function activateUnsupported({ context, t }, localInRemoteWindow) {
     ? t('runInRemoteDetail')
     : t('linuxOnlyDetail', { platform: process.platform });
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('sysmonitor.panel', {
+    vscode.window.registerWebviewViewProvider('ssh-monitor.panel', {
       resolveWebviewView(view) {
         view.webview.html = unsupportedViewHtml(title, body);
       },
     }),
-    vscode.window.registerWebviewPanelSerializer('sysmonitor.editor', {
+    vscode.window.registerWebviewPanelSerializer('ssh-monitor.editor', {
       deserializeWebviewPanel: (panel) => {
         panel.dispose();
       },
@@ -217,15 +217,15 @@ function activateSession(environment) {
   });
   session.start();
   return {
-    'sysmonitor.copyToEditor': () => provider.openEditorPanel(),
-    'sysmonitor.copyToWindow': () => provider.openFloatingPanel(),
-    'sysmonitor.editorReturnSidebar': () => provider.returnActiveEditorToSidebar(),
-    'sysmonitor.editorMoveWindow': () => provider.moveActiveEditorToNewWindow(),
+    'ssh-monitor.copyToEditor': () => provider.openEditorPanel(),
+    'ssh-monitor.copyToWindow': () => provider.openFloatingPanel(),
+    'ssh-monitor.editorReturnSidebar': () => provider.returnActiveEditorToSidebar(),
+    'ssh-monitor.editorMoveWindow': () => provider.moveActiveEditorToNewWindow(),
   };
 }
 
 async function activate(context) {
-  const outputChannel = vscode.window.createOutputChannel('System Monitor');
+  const outputChannel = vscode.window.createOutputChannel('SSH Monitor');
   context.subscriptions.push(outputChannel);
   const log = (message) => outputChannel.appendLine('[' + new Date().toISOString().slice(11, 23) + '] ' + message);
   log('activate');

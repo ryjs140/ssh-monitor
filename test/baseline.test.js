@@ -28,8 +28,8 @@ test('English and Chinese package localization expose the same keys', () => {
   assert.deepEqual(Object.keys(chinese).sort(), Object.keys(english).sort());
   assert.equal(english.cmdEditorMoveWindow, english.cmdOpenWindow);
   assert.equal(chinese.cmdEditorMoveWindow, chinese.cmdOpenWindow);
-  assert.equal(chinese.cmdCopyToWindow, '系统监控: 在新窗口打开');
-  assert.equal(chinese.cmdOpenRemoteWindow, '系统监控: 打开远程窗口');
+  assert.equal(chinese.cmdCopyToWindow, 'SSH Monitor: 在新窗口打开');
+  assert.equal(chinese.cmdOpenRemoteWindow, 'SSH Monitor: 打开远程窗口');
   const settingsLabels = catalogs['zh-CN'];
   assert.equal(settingsLabels.actionEditorView, '新建 / 切换编辑器视图');
   assert.equal(settingsLabels.actionNewWindow, '新建 / 移动到新窗口');
@@ -85,28 +85,28 @@ test('public configuration defaults remain characterized', () => {
 
 test('native title actions distinguish creating a view from moving one', () => {
   const manifest = readJson('package.json');
-  assert.equal(manifest.contributes.commands.some((command) => command.command === 'sysmonitor.openEditor' && command.icon === '$(arrow-swap)'), true);
-  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'sysmonitor.openEditor' && item.when === 'view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionEditorVisible'), true);
-  assert.equal(manifest.contributes.commands.some((item) => item.command === 'sysmonitor.openWindow' && item.icon === '$(multiple-windows)'), true);
-  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'sysmonitor.openWindow' && item.when === 'view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionWindowVisible'), true);
-  assert.equal(manifest.contributes.commands.some((item) => item.command === 'sysmonitor.copyToEditor' && item.icon === '$(open-in-product)'), true);
-  assert.equal(manifest.contributes.commands.some((item) => item.command === 'sysmonitor.copyToWindow' && item.icon === '$(empty-window)'), true);
-  assert.equal(manifest.contributes.commands.some((item) => item.command === 'sysmonitor.editorReturnSidebar' && item.icon === '$(arrow-swap)'), true);
-  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'sysmonitor.copyToEditor' && item.when === 'view == sysmonitor.panel && sysmonitor.sidebarFixedActive && sysmonitor.actionEditorVisible'), true);
-  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'sysmonitor.copyToWindow' && item.when === 'view == sysmonitor.panel && sysmonitor.sidebarFixedActive && sysmonitor.actionWindowVisible'), true);
-  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'sysmonitor.openTerminal' && item.when === 'view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionTerminalVisible'), true);
-  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'sysmonitor.openRemoteWindow' && item.when === 'view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionRemoteWindowVisible'), true);
-  assert.equal(manifest.contributes.commands.some((item) => item.command === 'sysmonitor.openRemoteWindow' && item.icon === '$(vm-connect)'), true);
-  assert.equal(manifest.contributes.menus.commandPalette.some((item) => item.command === 'sysmonitor.openRemoteWindow' && item.when === 'sysmonitor.sidebarSshActive'), true);
+  assert.equal(manifest.contributes.commands.some((command) => command.command === 'ssh-monitor.openEditor' && command.icon === '$(arrow-swap)'), true);
+  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'ssh-monitor.openEditor' && item.when === 'view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionEditorVisible'), true);
+  assert.equal(manifest.contributes.commands.some((item) => item.command === 'ssh-monitor.openWindow' && item.icon === '$(multiple-windows)'), true);
+  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'ssh-monitor.openWindow' && item.when === 'view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionWindowVisible'), true);
+  assert.equal(manifest.contributes.commands.some((item) => item.command === 'ssh-monitor.copyToEditor' && item.icon === '$(open-in-product)'), true);
+  assert.equal(manifest.contributes.commands.some((item) => item.command === 'ssh-monitor.copyToWindow' && item.icon === '$(empty-window)'), true);
+  assert.equal(manifest.contributes.commands.some((item) => item.command === 'ssh-monitor.editorReturnSidebar' && item.icon === '$(arrow-swap)'), true);
+  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'ssh-monitor.copyToEditor' && item.when === 'view == ssh-monitor.panel && ssh-monitor.sidebarFixedActive && ssh-monitor.actionEditorVisible'), true);
+  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'ssh-monitor.copyToWindow' && item.when === 'view == ssh-monitor.panel && ssh-monitor.sidebarFixedActive && ssh-monitor.actionWindowVisible'), true);
+  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'ssh-monitor.openTerminal' && item.when === 'view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionTerminalVisible'), true);
+  assert.equal(manifest.contributes.menus['view/title'].some((item) => item.command === 'ssh-monitor.openRemoteWindow' && item.when === 'view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionRemoteWindowVisible'), true);
+  assert.equal(manifest.contributes.commands.some((item) => item.command === 'ssh-monitor.openRemoteWindow' && item.icon === '$(vm-connect)'), true);
+  assert.equal(manifest.contributes.menus.commandPalette.some((item) => item.command === 'ssh-monitor.openRemoteWindow' && item.when === 'ssh-monitor.sidebarSshActive'), true);
   const editorActions = manifest.contributes.menus['editor/title'];
   assert.deepEqual(editorActions.map((item) => item.command), [
-    'sysmonitor.editorReturnSidebar', 'sysmonitor.editorMoveWindow', 'sysmonitor.editorTerminal', 'sysmonitor.editorRemoteWindow',
+    'ssh-monitor.editorReturnSidebar', 'ssh-monitor.editorMoveWindow', 'ssh-monitor.editorTerminal', 'ssh-monitor.editorRemoteWindow',
   ]);
   assert.deepEqual(editorActions.map((item) => item.when), [
-    'activeWebviewPanelId == sysmonitor.editor && sysmonitor.actionEditorVisible',
-    'activeWebviewPanelId == sysmonitor.editor && sysmonitor.actionWindowVisible',
-    'activeWebviewPanelId == sysmonitor.editor && sysmonitor.editorSshActive && sysmonitor.actionTerminalVisible',
-    'activeWebviewPanelId == sysmonitor.editor && sysmonitor.editorSshActive && sysmonitor.actionRemoteWindowVisible',
+    'activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.actionEditorVisible',
+    'activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.actionWindowVisible',
+    'activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.editorSshActive && ssh-monitor.actionTerminalVisible',
+    'activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.editorSshActive && ssh-monitor.actionRemoteWindowVisible',
   ]);
 });
 

@@ -99,7 +99,7 @@ class FakeWebviewView extends FakeWebviewSurface {
 }
 
 class FakeWebviewPanel extends FakeWebviewSurface {
-  constructor(journal, { viewType = 'sysmonitor.editor', title = '', column, options, ...state } = {}) {
+  constructor(journal, { viewType = 'ssh-monitor.editor', title = '', column, options, ...state } = {}) {
     super(journal, state);
     Object.assign(this, { viewType, title, column });
     this.webview.options = options;

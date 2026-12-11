@@ -90,12 +90,12 @@ test('changing action switches updates local native titles and all webviews imme
   const view = await openSidebar(provider, vscode);
   vscode.fake.journal.length = 0;
   await view.receive({ version: 1, cmd: 'setConfig', key: 'servers', changes: ['editor', 'window', 'terminal', 'remoteWindow'].map((key) => ({ path: ['actions', key], value: false })) });
-  const actionContexts = vscode.fake.journal.filter((entry) => entry.command === 'setContext' && entry.args[0].startsWith('sysmonitor.action'));
+  const actionContexts = vscode.fake.journal.filter((entry) => entry.command === 'setContext' && entry.args[0].startsWith('ssh-monitor.action'));
   assert.deepEqual(actionContexts.map((entry) => entry.args), [
-    ['sysmonitor.actionEditorVisible', false],
-    ['sysmonitor.actionWindowVisible', false],
-    ['sysmonitor.actionTerminalVisible', false],
-    ['sysmonitor.actionRemoteWindowVisible', false],
+    ['ssh-monitor.actionEditorVisible', false],
+    ['ssh-monitor.actionWindowVisible', false],
+    ['ssh-monitor.actionTerminalVisible', false],
+    ['ssh-monitor.actionRemoteWindowVisible', false],
   ]);
   assert.equal(commandsOf(view.messages, 'config').some((message) => message.serversCfg.actions.editor === false), true);
   await configStore.flush();
@@ -108,7 +108,7 @@ test('SSH default-install action is explicit, deduplicated, and writes the globa
   assert.equal(commandsOf(view.messages, 'config')[0].sshDefaultInstalled, false);
   assert.deepEqual(vscode.fake.settingWrites, []);
   await view.receive({ version: 1, cmd: 'addSshDefaultExtension' });
-  assert.deepEqual(vscode.fake.settingWrites, [{ section: 'remote.SSH', key: 'defaultExtensions', value: ['example.other-extension', 'LiChenxi.sysmonitor'], target: true }]);
+  assert.deepEqual(vscode.fake.settingWrites, [{ section: 'remote.SSH', key: 'defaultExtensions', value: ['example.other-extension', 'ryjs140.ssh-monitor'], target: true }]);
   assert.deepEqual(view.messages.at(-1), { cmd: 'sshDefaultExtensions', installed: true });
   await view.receive({ version: 1, cmd: 'addSshDefaultExtension' });
   assert.equal(vscode.fake.settingWrites.length, 1);
@@ -123,7 +123,7 @@ test('joining default extensions from the first-use guide dismisses it only afte
   const { provider } = monitor(t, { vscode, uiStateStore });
   const view = await openSidebar(provider, vscode);
   await view.receive({ version: 1, cmd: 'addSshDefaultExtension', dismissIntro: true });
-  assert.deepEqual(uiStateStore.writes, [['sysmonitor.localIntroDismissed', true]]);
+  assert.deepEqual(uiStateStore.writes, [['ssh-monitor.localIntroDismissed', true]]);
   assert.equal(commandsOf(view.messages, 'localIntroDismissed').length, 1);
   assert.equal(view.messages.some((message) => message.cmd === 'sshDefaultExtensions' && message.installed), true);
   assert.equal(readInitialConfig(await sidebarHtml(provider, vscode)).showLocalIntro, false);

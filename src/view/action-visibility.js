@@ -1,16 +1,16 @@
 'use strict';
 
 const ACTION_CONTEXTS = Object.freeze({
-  editor: 'sysmonitor.actionEditorVisible',
-  window: 'sysmonitor.actionWindowVisible',
-  terminal: 'sysmonitor.actionTerminalVisible',
-  remoteWindow: 'sysmonitor.actionRemoteWindowVisible',
+  editor: 'ssh-monitor.actionEditorVisible',
+  window: 'ssh-monitor.actionWindowVisible',
+  terminal: 'ssh-monitor.actionTerminalVisible',
+  remoteWindow: 'ssh-monitor.actionRemoteWindowVisible',
 });
 
 const TITLE_CONTEXTS = Object.freeze({
-  sidebarSsh: 'sysmonitor.sidebarSshActive',
-  sidebarFixed: 'sysmonitor.sidebarFixedActive',
-  editorSsh: 'sysmonitor.editorSshActive',
+  sidebarSsh: 'ssh-monitor.sidebarSshActive',
+  sidebarFixed: 'ssh-monitor.sidebarFixedActive',
+  editorSsh: 'ssh-monitor.editorSshActive',
 });
 
 function setActionVisibilityContexts(vscode, serverConfig, previous = null) {

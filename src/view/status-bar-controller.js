@@ -106,8 +106,8 @@ class StatusBarController {
     if (this.item && this.item.alignment === alignment && this.item.priority === priority) return;
     if (this.item) this.item.dispose();
     this.item = this.vscode.window.createStatusBarItem(alignment, priority);
-    this.item.command = 'sysmonitor.openPanel';
-    this.item.tooltip = 'System Monitor';
+    this.item.command = 'ssh-monitor.openPanel';
+    this.item.tooltip = 'SSH Monitor';
     this.update();
   }
 

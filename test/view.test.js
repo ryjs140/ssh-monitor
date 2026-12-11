@@ -157,10 +157,10 @@ test('remote Linux settings expose window action switches and update native titl
   const view = await openSidebar(monitor);
   vscode.fake.journal.length = 0;
   await view.receive({ version: 1, cmd: 'setConfig', key: 'servers', changes: ['editor', 'window'].map((key) => ({ path: ['actions', key], value: false })) });
-  const actionContexts = vscode.fake.journal.filter((entry) => entry.command === 'setContext' && entry.args[0].startsWith('sysmonitor.action'));
+  const actionContexts = vscode.fake.journal.filter((entry) => entry.command === 'setContext' && entry.args[0].startsWith('ssh-monitor.action'));
   assert.deepEqual(actionContexts.map((entry) => entry.args), [
-    ['sysmonitor.actionEditorVisible', false],
-    ['sysmonitor.actionWindowVisible', false],
+    ['ssh-monitor.actionEditorVisible', false],
+    ['ssh-monitor.actionWindowVisible', false],
   ]);
   const reopened = await openSidebar(monitor, { ready: false });
   const init = readInitialConfig(reopened.webview.html);
@@ -221,7 +221,7 @@ test('returning an Editor without a resolved sidebar reveals the monitor contain
   const panel = await provider.openEditorPanel('proc');
   vscode.fake.journal.length = 0;
   await provider.returnActiveEditorToSidebar();
-  assert.deepEqual(surfaceActions(vscode), ['workbench.view.extension.sysmonitor-container', 'dispose']);
+  assert.deepEqual(surfaceActions(vscode), ['workbench.view.extension.ssh-monitor-container', 'dispose']);
   assert.equal(panel.disposed, true);
   const view = await openSidebar(monitor, { ready: false });
   assert.equal(readInitialConfig(view.webview.html).page, 'proc');
@@ -292,7 +292,7 @@ test('process display preferences are shared across sidebar and editor clients',
   }
   await settle();
   const expected = { cpu: 'both', ram: 'percent', expandName: true, expandCmd: false };
-  assert.deepEqual(uiStateStore.writes.map(([key]) => key), ['sysmonitor.processDisplay', 'sysmonitor.processDisplay', 'sysmonitor.processDisplay']);
+  assert.deepEqual(uiStateStore.writes.map(([key]) => key), ['ssh-monitor.processDisplay', 'ssh-monitor.processDisplay', 'ssh-monitor.processDisplay']);
   assert.deepEqual(uiStateStore.writes.at(-1)[1], expected);
   for (const target of [view, panel]) {
     const broadcasts = commandsOf(target.messages, 'uiState');
@@ -304,7 +304,7 @@ test('process display preferences are shared across sidebar and editor clients',
 });
 
 test('stored process display preferences are validated before use', async (t) => {
-  const uiStateStore = createMemento({ 'sysmonitor.processDisplay': { cpu: 'whole', ram: 'invalid', expandName: 'yes', expandCmd: true } });
+  const uiStateStore = createMemento({ 'ssh-monitor.processDisplay': { cpu: 'whole', ram: 'invalid', expandName: 'yes', expandCmd: true } });
   const monitor = createRemoteMonitor(t, { uiStateStore });
   const view = await openSidebar(monitor);
   const expected = { cpu: 'whole', ram: 'size', expandName: false, expandCmd: true };
@@ -485,7 +485,7 @@ test('disposing a replaced remote sidebar keeps the current view registered', as
   monitor.vscode.fake.journal.length = 0;
   await monitor.provider.openEditorPanel();
   await monitor.provider.returnActiveEditorToSidebar();
-  assert.deepEqual(surfaceActions(monitor.vscode), ['workbench.view.extension.sysmonitor-container', 'dispose']);
+  assert.deepEqual(surfaceActions(monitor.vscode), ['workbench.view.extension.ssh-monitor-container', 'dispose']);
 });
 
 test('remote views log failed messages and receive retry errors', async (t) => {

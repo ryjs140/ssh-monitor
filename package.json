@@ -1,18 +1,18 @@
 {
-  "name": "sysmonitor",
+  "name": "ssh-monitor",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.6.1",
-  "publisher": "LiChenxi",
+  "version": "1.6.1-personal.1",
+  "publisher": "ryjs140",
   "license": "MIT",
   "icon": "icon.png",
-  "homepage": "https://github.com/lcx-0504/sysmonitor",
+  "homepage": "https://github.com/ryjs140/ssh-monitor",
   "bugs": {
-    "url": "https://github.com/lcx-0504/sysmonitor/issues"
+    "url": "https://github.com/ryjs140/ssh-monitor/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/lcx-0504/sysmonitor.git"
+    "url": "https://github.com/ryjs140/ssh-monitor"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -50,7 +50,7 @@
   ],
   "activationEvents": [
     "onStartupFinished",
-    "onWebviewPanel:sysmonitor.editor"
+    "onWebviewPanel:ssh-monitor.editor"
   ],
   "main": "./extension.js",
   "extensionKind": [
@@ -60,73 +60,73 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "sysmonitor-container",
+          "id": "ssh-monitor-container",
           "title": "%viewTitle%",
           "icon": "./icon.svg"
         }
       ]
     },
     "views": {
-      "sysmonitor-container": [
+      "ssh-monitor-container": [
         {
           "type": "webview",
-          "id": "sysmonitor.panel",
+          "id": "ssh-monitor.panel",
           "name": "%viewName%"
         }
       ]
     },
     "commands": [
       {
-        "command": "sysmonitor.openPanel",
+        "command": "ssh-monitor.openPanel",
         "title": "%cmdOpen%"
       },
       {
-        "command": "sysmonitor.openEditor",
+        "command": "ssh-monitor.openEditor",
         "title": "%cmdOpenEditor%",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "sysmonitor.openWindow",
+        "command": "ssh-monitor.openWindow",
         "title": "%cmdOpenWindow%",
         "icon": "$(multiple-windows)"
       },
       {
-        "command": "sysmonitor.copyToEditor",
+        "command": "ssh-monitor.copyToEditor",
         "title": "%cmdCopyToEditor%",
         "icon": "$(open-in-product)"
       },
       {
-        "command": "sysmonitor.copyToWindow",
+        "command": "ssh-monitor.copyToWindow",
         "title": "%cmdCopyToWindow%",
         "icon": "$(empty-window)"
       },
       {
-        "command": "sysmonitor.openTerminal",
+        "command": "ssh-monitor.openTerminal",
         "title": "%cmdOpenTerminal%",
         "icon": "$(terminal)"
       },
       {
-        "command": "sysmonitor.openRemoteWindow",
+        "command": "ssh-monitor.openRemoteWindow",
         "title": "%cmdOpenRemoteWindow%",
         "icon": "$(vm-connect)"
       },
       {
-        "command": "sysmonitor.editorReturnSidebar",
+        "command": "ssh-monitor.editorReturnSidebar",
         "title": "%cmdEditorReturnSidebar%",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "sysmonitor.editorMoveWindow",
+        "command": "ssh-monitor.editorMoveWindow",
         "title": "%cmdEditorMoveWindow%",
         "icon": "$(multiple-windows)"
       },
       {
-        "command": "sysmonitor.editorTerminal",
+        "command": "ssh-monitor.editorTerminal",
         "title": "%cmdOpenTerminal%",
         "icon": "$(terminal)"
       },
       {
-        "command": "sysmonitor.editorRemoteWindow",
+        "command": "ssh-monitor.editorRemoteWindow",
         "title": "%cmdOpenRemoteWindow%",
         "icon": "$(vm-connect)"
       }
@@ -134,103 +134,103 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "sysmonitor.openEditor",
-          "when": "sysmonitor.sidebarSshActive"
+          "command": "ssh-monitor.openEditor",
+          "when": "ssh-monitor.sidebarSshActive"
         },
         {
-          "command": "sysmonitor.openWindow",
-          "when": "sysmonitor.sidebarSshActive"
+          "command": "ssh-monitor.openWindow",
+          "when": "ssh-monitor.sidebarSshActive"
         },
         {
-          "command": "sysmonitor.copyToEditor",
-          "when": "sysmonitor.sidebarFixedActive"
+          "command": "ssh-monitor.copyToEditor",
+          "when": "ssh-monitor.sidebarFixedActive"
         },
         {
-          "command": "sysmonitor.copyToWindow",
-          "when": "sysmonitor.sidebarFixedActive"
+          "command": "ssh-monitor.copyToWindow",
+          "when": "ssh-monitor.sidebarFixedActive"
         },
         {
-          "command": "sysmonitor.openTerminal",
-          "when": "sysmonitor.sidebarSshActive"
+          "command": "ssh-monitor.openTerminal",
+          "when": "ssh-monitor.sidebarSshActive"
         },
         {
-          "command": "sysmonitor.openRemoteWindow",
-          "when": "sysmonitor.sidebarSshActive"
+          "command": "ssh-monitor.openRemoteWindow",
+          "when": "ssh-monitor.sidebarSshActive"
         },
         {
-          "command": "sysmonitor.editorReturnSidebar",
-          "when": "activeWebviewPanelId == sysmonitor.editor"
+          "command": "ssh-monitor.editorReturnSidebar",
+          "when": "activeWebviewPanelId == ssh-monitor.editor"
         },
         {
-          "command": "sysmonitor.editorMoveWindow",
-          "when": "activeWebviewPanelId == sysmonitor.editor"
+          "command": "ssh-monitor.editorMoveWindow",
+          "when": "activeWebviewPanelId == ssh-monitor.editor"
         },
         {
-          "command": "sysmonitor.editorTerminal",
-          "when": "activeWebviewPanelId == sysmonitor.editor && sysmonitor.editorSshActive"
+          "command": "ssh-monitor.editorTerminal",
+          "when": "activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.editorSshActive"
         },
         {
-          "command": "sysmonitor.editorRemoteWindow",
-          "when": "activeWebviewPanelId == sysmonitor.editor && sysmonitor.editorSshActive"
+          "command": "ssh-monitor.editorRemoteWindow",
+          "when": "activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.editorSshActive"
         }
       ],
       "editor/title": [
         {
-          "command": "sysmonitor.editorReturnSidebar",
-          "when": "activeWebviewPanelId == sysmonitor.editor && sysmonitor.actionEditorVisible",
+          "command": "ssh-monitor.editorReturnSidebar",
+          "when": "activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.actionEditorVisible",
           "group": "navigation@1"
         },
         {
-          "command": "sysmonitor.editorMoveWindow",
-          "when": "activeWebviewPanelId == sysmonitor.editor && sysmonitor.actionWindowVisible",
+          "command": "ssh-monitor.editorMoveWindow",
+          "when": "activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.actionWindowVisible",
           "group": "navigation@2"
         },
         {
-          "command": "sysmonitor.editorTerminal",
-          "when": "activeWebviewPanelId == sysmonitor.editor && sysmonitor.editorSshActive && sysmonitor.actionTerminalVisible",
+          "command": "ssh-monitor.editorTerminal",
+          "when": "activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.editorSshActive && ssh-monitor.actionTerminalVisible",
           "group": "navigation@3"
         },
         {
-          "command": "sysmonitor.editorRemoteWindow",
-          "when": "activeWebviewPanelId == sysmonitor.editor && sysmonitor.editorSshActive && sysmonitor.actionRemoteWindowVisible",
+          "command": "ssh-monitor.editorRemoteWindow",
+          "when": "activeWebviewPanelId == ssh-monitor.editor && ssh-monitor.editorSshActive && ssh-monitor.actionRemoteWindowVisible",
           "group": "navigation@4"
         }
       ],
       "view/title": [
         {
-          "command": "sysmonitor.openEditor",
-          "when": "view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionEditorVisible",
+          "command": "ssh-monitor.openEditor",
+          "when": "view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionEditorVisible",
           "group": "navigation@1"
         },
         {
-          "command": "sysmonitor.openWindow",
-          "when": "view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionWindowVisible",
+          "command": "ssh-monitor.openWindow",
+          "when": "view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionWindowVisible",
           "group": "navigation@2"
         },
         {
-          "command": "sysmonitor.copyToEditor",
-          "when": "view == sysmonitor.panel && sysmonitor.sidebarFixedActive && sysmonitor.actionEditorVisible",
+          "command": "ssh-monitor.copyToEditor",
+          "when": "view == ssh-monitor.panel && ssh-monitor.sidebarFixedActive && ssh-monitor.actionEditorVisible",
           "group": "navigation@1"
         },
         {
-          "command": "sysmonitor.copyToWindow",
-          "when": "view == sysmonitor.panel && sysmonitor.sidebarFixedActive && sysmonitor.actionWindowVisible",
+          "command": "ssh-monitor.copyToWindow",
+          "when": "view == ssh-monitor.panel && ssh-monitor.sidebarFixedActive && ssh-monitor.actionWindowVisible",
           "group": "navigation@2"
         },
         {
-          "command": "sysmonitor.openTerminal",
-          "when": "view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionTerminalVisible",
+          "command": "ssh-monitor.openTerminal",
+          "when": "view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionTerminalVisible",
           "group": "navigation@3"
         },
         {
-          "command": "sysmonitor.openRemoteWindow",
-          "when": "view == sysmonitor.panel && sysmonitor.sidebarSshActive && sysmonitor.actionRemoteWindowVisible",
+          "command": "ssh-monitor.openRemoteWindow",
+          "when": "view == ssh-monitor.panel && ssh-monitor.sidebarSshActive && ssh-monitor.actionRemoteWindowVisible",
           "group": "navigation@4"
         }
       ]
     },
     "configuration": {
-      "title": "System Monitor",
+      "title": "SSH Monitor",
       "properties": {
         "sysmonitor.refreshInterval": {
           "scope": "application",

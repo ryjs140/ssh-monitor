@@ -202,18 +202,18 @@ test('action button settings default on and drive all four native toolbar contex
   const calls = () => vscode.fake.journal.map((entry) => [entry.command, ...entry.args]);
   const defaults = setActionVisibilityContexts(vscode, normalizeConfig({}).servers);
   assert.deepEqual(calls(), [
-    ['setContext', 'sysmonitor.actionEditorVisible', true],
-    ['setContext', 'sysmonitor.actionWindowVisible', true],
-    ['setContext', 'sysmonitor.actionTerminalVisible', true],
-    ['setContext', 'sysmonitor.actionRemoteWindowVisible', true],
+    ['setContext', 'ssh-monitor.actionEditorVisible', true],
+    ['setContext', 'ssh-monitor.actionWindowVisible', true],
+    ['setContext', 'ssh-monitor.actionTerminalVisible', true],
+    ['setContext', 'ssh-monitor.actionRemoteWindowVisible', true],
   ]);
   vscode.fake.journal.length = 0;
   setActionVisibilityContexts(vscode, normalizeConfig({}).servers, defaults);
   assert.deepEqual(calls(), []);
   setActionVisibilityContexts(vscode, normalizeConfig({ servers: { actions: { editor: false, remoteWindow: false } } }).servers, defaults);
   assert.deepEqual(calls(), [
-    ['setContext', 'sysmonitor.actionEditorVisible', false],
-    ['setContext', 'sysmonitor.actionRemoteWindowVisible', false],
+    ['setContext', 'ssh-monitor.actionEditorVisible', false],
+    ['setContext', 'ssh-monitor.actionRemoteWindowVisible', false],
   ]);
 });
 
