@@ -71,7 +71,7 @@ ID 一起改名。
 
 ## 验证记录
 
-- 全量测试：484 个测试，484 通过（WSL + 便携 Linux Node 20.19.5）。
+- 全量测试：485 个测试，485 通过（WSL + 便携 Linux Node 20.19.5）。
 - VSIX 覆盖验证：在独立扩展目录先安装归档的 1.2.1，再安装本包；`code --list-extensions`
   只报告 `ryjs140.ssh-monitor@1.6.1-personal.1`。
 - 新增 CPU 温度测试覆盖：多传感器选择、hwmon 优先于 thermal zone、无效值、缺失传感器、
