@@ -1,0 +1,78 @@
+# SSH Monitor 个人版
+
+本文件只记录个人分发所需的基线、定制和同步方式，不替代官方文档。
+
+## 版本与基线
+
+| 项目 | 版本 / 提交 | 说明 |
+|---|---|---|
+| 官方仓库 | `https://github.com/lcx-0504/sysmonitor` | 当前 `main` 为 `7655643`（1.6.0，2026-11-16） |
+| 官方稳定安装包 | Marketplace 1.6.1 | GitHub 尚无 1.6.1 提交或 tag，源码从本机安装目录提取 |
+| 当前个人版 | `1.6.1-personal.1` | 基线为官方 1.6.0 完整开发树，叠加 1.6.1 修复 |
+| 旧个人版归档 | `archive/personal-v1.2.1` | 标签 `personal-v1.2.1-20261211`，补丁和旧 VSIX 均保存在该分支 |
+| 归档补丁 SHA-256 | `24cd2c5b829c4b79641fadff3dfa4071c41d45eac7a5d65b403821cda9794d5b` | 对应 `personal-v1.2.1.patch` |
+
+1.6.1 相对 1.6.0 只涉及 20 个源文件（+191/−53）并新增
+`src/accelerators/nvidia-driver-watch.js`。安装包不含 `test/`、`scripts/` 和 `LICENSE`；
+因此测试是按 1.6.1 源码行为重建的，不是 Marketplace 安装包自带的官方测试。
+
+## 安装
+
+### 本地 VSIX
+
+```powershell
+code --install-extension .\release\ssh-monitor-1.6.1-personal.1.vsix
+```
+
+也可以在 VS Code 的“扩展”视图右上角选择“从 VSIX 安装…”。
+
+### 覆盖旧个人版
+
+扩展 ID 已从 `LiChenxi.sysmonitor` 改为 `ryjs140.ssh-monitor`。先卸载旧扩展再安装新包，
+避免两个扩展同时显示监控面板。配置命名空间仍为 `sysmonitor.*`，旧设置会继续生效。
+
+Remote-SSH 窗口需要把 VSIX 安装到远端扩展主机；在本地窗口监控远程服务器时，则安装到本地
+VS Code 即可。后台监控要求 SSH 连接不需要交互式密码、密钥口令或验证码。
+
+## 个人定制清单
+
+| 定制 | 实现 |
+|---|---|
+| CPU 温度 | 在官方资源采集的同一条 `sh` 命令中读取 hwmon 与 thermal zone；优先 CPU 驱动/标签，取所有 CPU 封装与核心的最高值，无传感器时为 `null`。没有新增定时器，也不做同步文件读取。 |
+| 品牌与 ID 隔离 | 名称 `SSH Monitor`，发布者 `ryjs140`，扩展 ID `ryjs140.ssh-monitor`；命令、视图、容器、context key 和 workspaceState 使用 `ssh-monitor.*`。 |
+| GPU 两行布局 | 温度和功耗改为上下两行，右对齐显示。 |
+| 隐藏更新时间 | 顶栏不再显示 `updated` 时间，也不再把时间放入溢出菜单。 |
+| 底部信息 | 单行显示个人版版本、原作者归属、上游链接和 MIT 许可证。 |
+| 安装说明 | 即本文的 VSIX 安装与覆盖说明。 |
+
+以下旧补丁已由官方解决，不再迁移：旧的采样生命周期处理、`extensionKind`、状态栏显隐、
+`deactivate` 清理、旧顶栏 grid、`retainContextWhenHidden`。界面布局和响应式逻辑以官方
+1.6.1 为准。
+
+## 代码提交
+
+个人改动按主题拆分，便于未来逐项回滚或迁移：
+
+- `feat(brand): isolate SSH Monitor extension identity`
+- `feat(cpu): collect CPU temperature in resource samples`
+- `feat(ui): add CPU temperature, two-line GPU stats and compact footer`
+- `test(ssh): make timeout fallback fixture portable`
+
+## 上游同步
+
+1. 拉取官方仓库：`git fetch upstream`
+2. 以官方目标版本创建新分支，不要直接复用当前个人分支。
+3. 逐条 cherry-pick 上面的个人提交；品牌提交先做，CPU 和 UI 提交随后。
+4. 运行 `npm run build`、`node --test test/*.test.js`，再按需打包 VSIX。
+5. 若官方已实现同一功能，优先采用官方实现并删除对应个人提交，不保留重复逻辑。
+
+配置命名空间 `sysmonitor.*` 是兼容性约定的一部分；除非明确接受设置迁移，否则不要随扩展
+ID 一起改名。
+
+## 验证记录
+
+- 全量测试：484 个测试，484 通过（WSL + 便携 Linux Node 20.19.5）。
+- 新增 CPU 温度测试覆盖：多传感器选择、hwmon 优先于 thermal zone、无效值、缺失传感器、
+  同一命令采集，以及多服务器状态隔离。
+- 实机限制：WSL 没有暴露可读的 CPU 温度传感器，真实采集返回 `null`；本地 Linux、Remote-SSH
+  和本地窗口多服务器的实际温度读数需要在有传感器的目标机上复核。

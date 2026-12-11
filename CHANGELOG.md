@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1-personal.1 — 2026-12-11
+
+- Personal fork based on the official 1.6.0 development tree, with the 1.6.1 Marketplace fixes restored as a separate baseline commit.
+- Add CPU temperature to the existing resource collection path for local Linux, Remote-SSH, and multiple servers monitored from a local window; show an explicit unavailable state when no CPU sensor is readable.
+- Isolate the fork as `ryjs140.ssh-monitor` and `SSH Monitor`, using `ssh-monitor.*` command, view, context, and state identifiers while keeping the `sysmonitor.*` settings namespace.
+- Show GPU temperature and power on separate right-aligned rows, hide the update timestamp, and use a compact footer with upstream attribution.
+
 ## 1.6.1 — 2026-11-28
 
 - Fix disk capacity collection when the extension runs on the monitored machine, such as in a Remote-SSH window or on local Linux. `findmnt` could not read the mount table that Node passed through standard input, so every collection fell back to `df`; the mount table now reaches `findmnt` through a pipe (#6, thanks @klauswr).
