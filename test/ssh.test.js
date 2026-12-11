@@ -74,8 +74,12 @@ test('a timeout before the process START header remains a timeout and preserves 
 
 test('an incompatible timeout falls back to local deadlines and warns once per server session', async () => {
   const warnings = [];
+  const fakeBin = await fs.mkdtemp(path.join(os.tmpdir(), 'sysmonitor-timeout-'));
+  await fs.writeFile(path.join(fakeBin, 'timeout'), '#!/bin/sh\nexit 143\n');
+  await fs.chmod(path.join(fakeBin, 'timeout'), 0o755);
   const transport = new SshTransport({ host: 'fixture', requireLinux: false, onWarning: key => warnings.push(key),
-    spawnProcess: () => spawn('sh', ['-c', 'timeout() { return 143; }; . /dev/stdin'], { stdio: ['pipe', 'pipe', 'pipe'] }),
+    spawnProcess: () => spawn('sh', ['-s'], { stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, PATH: fakeBin + ':' + (process.env.PATH || '') } }),
   });
   try {
     await transport.connect();
@@ -83,7 +87,10 @@ test('an incompatible timeout falls back to local deadlines and warns once per s
     await Promise.all(Array.from({ length: 4 }, () => transport.execFile('sleep', ['0.05'])));
     assert.deepEqual(warnings, ['remoteTimeoutUnavailable']);
     assert.equal((await transport.execFile('printf', ['ok'])).stdout, 'ok');
-  } finally { transport.dispose(); }
+  } finally {
+    transport.dispose();
+    await fs.rm(fakeBin, { recursive: true, force: true });
+  }
 });
 
 test('remote timeout terminates a signal-ignoring test command after its tool-managed grace period', async () => {
