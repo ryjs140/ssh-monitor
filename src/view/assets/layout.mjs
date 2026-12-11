@@ -36,9 +36,9 @@ function updateTopbarLayout() {
   });
 }
 
-function topbarStages(serverMode, { updated, pause, settings, refresh }) {
+function topbarStages(serverMode, { pause, settings, refresh }) {
   if (serverMode) return [[refresh, settings], [topbarMoreButton, refresh], [topbarMoreButton]];
-  return [[updated, pause, settings], [topbarMoreButton, pause, settings], [topbarMoreButton, pause], [topbarMoreButton]];
+  return [[pause, settings], [topbarMoreButton, pause, settings], [topbarMoreButton, pause], [topbarMoreButton]];
 }
 
 function measureStageWidths(stages) {
@@ -63,13 +63,12 @@ function measureTopbarLayout() {
   const left =topbar.querySelector('.topbar-left');
   const right = topbar.querySelector('.topbar-right');
   const controls = {
-    updated: document.getElementById('updated'),
     pause: document.getElementById('pause-btn'),
     settings: document.getElementById('settings-btn'),
     refresh: document.getElementById('topbar-server-refresh'),
   };
   const serverMode = state.environment.localMode ? state.ui.navigation?.page === 'servers' : state.ui.page === 'servers';
-  const items = serverMode ? [controls.refresh, controls.settings] : [controls.updated, controls.pause, controls.settings];
+  const items = serverMode ? [controls.refresh, controls.settings] : [controls.pause, controls.settings];
   const stages = topbarStages(serverMode, controls);
   const widths = measureStageWidths(stages);
   const style = getComputedStyle(topbar);
@@ -89,11 +88,6 @@ function measureTopbarLayout() {
 }
 
 function topbarMenuItem(original) {
-  if (original.id === 'updated') {
-    const info = element('div', 'action-menu-info', original.textContent);
-    info.dataset.source = original.id;
-    return info;
-  }
   const item = element('button', 'popup-menu-item action-menu-item', original.textContent);
   item.type = 'button';
   item.dataset.source = original.id;

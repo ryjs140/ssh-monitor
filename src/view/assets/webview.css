@@ -102,7 +102,6 @@
   .tb[disabled] { opacity: .4; cursor: default; pointer-events: none; }
   .topbar.instant-page .tb { transition: none; }
 
-  .topbar-info { font-size: 10px; color: var(--muted); white-space: nowrap; }
   .topbar-right { display: flex; flex: 0 0 auto; gap: 4px; align-items: center; margin-left: auto; }
   .topbar-measure { position: fixed; visibility: hidden; pointer-events: none; left: -10000px; top: 0; width: max-content; }
 
@@ -234,11 +233,11 @@
   .bar-label > span:nth-child(2) { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .ltr-ellipsis { direction: rtl; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .gpu-footer { display: flex; align-items: center; gap: 5px; min-height: 18px; margin-top: 2px; }
-  .gpu-stats { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; height: 18px; font-size: 11px; color: var(--muted); overflow: hidden; }
-  .gpu-stats > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .gpu-stats { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; min-width: 0; height: 28px; line-height: 14px; font-size: 11px; color: var(--muted); overflow: hidden; }
+  .gpu-stats > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; text-align: right; }
   .gpu-stats b { color: var(--text); font-weight: 500; }
   .gpu-stats.compact .gpu-stat-label { display: none; }
-  .gpu-stats-measure { position: fixed; left: -10000px; top: 0; display: inline-flex; align-items: center; gap: 12px; width: max-content; white-space: nowrap; visibility: hidden; pointer-events: none; font-size: 11px; }
+  .gpu-stats-measure { position: fixed; left: -10000px; top: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 0; width: max-content; line-height: 14px; white-space: nowrap; visibility: hidden; pointer-events: none; font-size: 11px; }
   .gpu-stats-measure b { font-weight: 500; }
   .gpu-pct { font-size: 10px; font-weight: 600; flex-shrink: 0; white-space: nowrap; }
   .gpu-mem-wrap { display: flex; gap: 4px; overflow: hidden; min-width: 0; align-items: baseline; color: var(--text); }

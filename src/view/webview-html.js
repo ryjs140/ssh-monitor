@@ -35,7 +35,6 @@ async function getWebviewHtml({ initConfig, nonce, webview, vscode }) {
   </div>
   <div class="topbar-right">
     <button type="button" class="tb" id="topbar-more" aria-haspopup="menu" aria-expanded="false" aria-label="${t("moreActions")}" title="${t("moreActions")}" hidden>…</button>
-    <span class="topbar-info" id="updated">--</span>
     <button class="tb" id="topbar-server-refresh" hidden>${t("refreshList")}</button>
     <button class="tb${paused ? '' : ' on'}" id="pause-btn">${paused ? t("stopped") : t("running")}</button>
     <button class="tb on" id="settings-btn">${t("settBtn")}</button>
@@ -81,7 +80,7 @@ async function getWebviewHtml({ initConfig, nonce, webview, vscode }) {
     <div class="sett-hint ssh-default-error" id="ssh-default-error" hidden></div>
   </div>
   <div id="config-save-error" role="status" hidden><span>${t("configSaveFailed")}</span><button type="button" class="tb" id="config-save-retry">${t("retry")}</button></div>
-  <div class="copyright">v${pkg.version} · © ${new Date().getFullYear()} Li Chenxi · ${pkg.license}<br><a href="https://marketplace.visualstudio.com/items?itemName=LiChenxi.sysmonitor">Marketplace</a> · <a href="https://open-vsx.org/extension/LiChenxi/sysmonitor">Open VSX</a> · <a href="https://github.com/lcx-0504/sysmonitor">GitHub</a></div>
+  <div class="copyright">SSH Monitor v${pkg.version} · based on System Monitor © Li Chenxi · <a href="https://github.com/lcx-0504/sysmonitor">upstream</a> · ${pkg.license}</div>
   </div>
   <div class="modal-scrollbar" id="modal-scrollbar" aria-hidden="true" hidden><div class="modal-scrollbar-thumb" id="modal-scrollbar-thumb"></div></div>
 </div>
@@ -97,6 +96,7 @@ async function getWebviewHtml({ initConfig, nonce, webview, vscode }) {
     <div class="detail-row"><span>${t("minutes", { count: 1 })}</span><span id="load-1">--</span></div>
     <div class="detail-row"><span>${t("minutes", { count: 5 })}</span><span id="load-5">--</span></div>
     <div class="detail-row"><span>${t("minutes", { count: 15 })}</span><span id="load-15">--</span></div>
+    <div class="detail-row"><span>${t("cpuTempLabel")}</span><span id="cpu-temp">--</span></div>
   </div>
   <div class="card" id="mem-card">
     <svg class="spark-bg" id="ram-spark" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="ram-spark-area" /></svg>

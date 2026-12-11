@@ -161,6 +161,7 @@ function cpuModel(cpu, available) {
     usagePercent: optionalNumber(cpu.usagePercent),
     coreCount: cpu.coreCount,
     loadAverage: { oneMinute: fixedText(load.oneMinute, 1), fiveMinutes: fixedText(load.fiveMinutes, 1), fifteenMinutes: fixedText(load.fifteenMinutes, 1) },
+    temperatureCelsius: optionalNumber(cpu.temperatureCelsius),
   };
 }
 

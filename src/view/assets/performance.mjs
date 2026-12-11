@@ -2,18 +2,16 @@ import { state, currentGpus } from './state.mjs';
 import { renderGpuSpark, renderPercentSpark, renderRatePair, updateSparkAnimation } from './charts.mjs';
 import { barWidth, colorClass, copyText, element, percentText, setBar, setClass, setText, storedViewState, storeViewState, tagColorClass, tr } from './ui.mjs';
 import { LOCAL_DEVICE_ID } from './device-id.mjs';
-import { updateTopbarLayout } from './layout.mjs';
 import { createTooltip } from './popover.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const RESET_TEXT_IDS = ['cpu-val', 'mem-val', 'mem-used', 'mem-avail', 'mem-total', 'load-1', 'load-5', 'load-15', 'net-tx', 'net-rx', 'ssh-tx', 'ssh-rx', 'ssh-latency', 'disk-io-val', 'gpu-summary', 'updated'];
+const RESET_TEXT_IDS = ['cpu-val', 'cpu-temp', 'mem-val', 'mem-used', 'mem-avail', 'mem-total', 'load-1', 'load-5', 'load-15', 'net-tx', 'net-rx', 'ssh-tx', 'ssh-rx', 'ssh-latency', 'disk-io-val', 'gpu-summary'];
 const TOOLTIP_PLACEMENT = { side: 'above', gap: 6 };
 // Rounding can leave a fitted user line this much wider than its box.
 const USER_LINE_OVERFLOW_TOLERANCE_PX = 1;
 
 const freshView = () => ({
   renderedSources: {},
-  renderedTime: null,
   diskRows: new Map(),
   diskKeys: [],
   disks: [],
@@ -42,6 +40,17 @@ function renderCpu(metrics) {
   document.getElementById('load-1').textContent = load('oneMinute');
   document.getElementById('load-5').textContent = load('fiveMinutes');
   document.getElementById('load-15').textContent = load('fifteenMinutes');
+  const temperature = document.getElementById('cpu-temp');
+  if (cpu.available === false) {
+    temperature.textContent = '--';
+    temperature.removeAttribute('title');
+  } else if (Number.isFinite(cpu.temperatureCelsius)) {
+    temperature.textContent = cpu.temperatureCelsius + ' °C';
+    temperature.title = tr('cpuTempTooltip');
+  } else {
+    temperature.textContent = tr('cpuTempUnavailable');
+    temperature.title = tr('cpuTempTooltipUnavailable');
+  }
   renderPercentSpark('cpu-spark-area', state.charts.cpu, cpu.usagePercent);
 }
 
@@ -522,7 +531,7 @@ function sourcesChanged(viewModel, keys, extra = '') {
   return true;
 }
 
-export function renderMonitorSnapshot(viewModel, instant, sampleTime) {
+export function renderMonitorSnapshot(viewModel, instant) {
   const generation = ++renderGeneration;
   document.body.classList.toggle('instant-metrics', !!instant);
   const metrics = viewModel.performance;
@@ -540,13 +549,6 @@ export function renderMonitorSnapshot(viewModel, instant, sampleTime) {
   if (sourcesChanged(viewModel, ['network', 'sshTraffic'])) renderNetwork(metrics);
   if (sourcesChanged(viewModel, ['accelerators'], JSON.stringify(gpus.map((gpu) => gpu.users)))) {
     renderAccelerators(gpus, instant, viewModel.sources?.accelerators);
-  }
-  const time = new Date(typeof sampleTime === 'number' ? sampleTime : Date.now()).toLocaleTimeString(state.locale.language);
-  const timeText = tr('updatedAt', { time });
-  if (view.renderedTime !== timeText) {
-    view.renderedTime = timeText;
-    document.getElementById('updated').textContent = timeText;
-    updateTopbarLayout();
   }
   if (instant) {
     requestAnimationFrame(() => requestAnimationFrame(() => {

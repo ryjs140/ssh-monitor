@@ -72,6 +72,22 @@ test('GPU cards, user chips and process GPU tags show the rounded memory percent
   assert.equal(unknown.querySelector('.gpu-pct').textContent, '--');
 });
 
+test('CPU card renders the collected sensor temperature and its unavailable state', () => {
+  const store = new SnapshotStore();
+  store.commit('cpu', { usagePercent: 5, coreCount: 8, loadAverage: { oneMinute: 0, fiveMinutes: 0, fifteenMinutes: 0 }, temperatureCelsius: 61.3 });
+  state.ui.deviceId = 'ssh:cpu-temp-present';
+  render(buildMonitorViewModel(store.read()));
+  assert.equal(document.getElementById('cpu-temp').textContent, '61.3 °C');
+  assert.equal(document.getElementById('cpu-temp').title, catalogs['zh-CN'].cpuTempTooltip);
+
+  const missing = new SnapshotStore();
+  missing.commit('cpu', { usagePercent: 5, coreCount: 8, loadAverage: { oneMinute: 0, fiveMinutes: 0, fifteenMinutes: 0 }, temperatureCelsius: null });
+  state.ui.deviceId = 'ssh:cpu-temp-missing';
+  render(buildMonitorViewModel(missing.read()));
+  assert.equal(document.getElementById('cpu-temp').textContent, catalogs['zh-CN'].cpuTempUnavailable);
+  assert.equal(document.getElementById('cpu-temp').title, catalogs['zh-CN'].cpuTempTooltipUnavailable);
+});
+
 test('server rows title their window buttons with the wording of the matching native commands', () => {
   servers.showServers({ hosts: [{ host: 'campus', state: 'idle', error: null, busy: false, metrics: [], summaryLoading: false }] });
   const row = document.getElementById('server-list').querySelector('.server-row');
