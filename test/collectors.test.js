@@ -105,7 +105,7 @@ test('resource collection reads stat and load averages in one command', async ()
   const {cpu:value} = await collector.collect();
   assert.equal(value.coreCount, 1);
   assert.deepEqual(value.loadAverage, { oneMinute: 1, fiveMinutes: 2, fifteenMinutes: 3 });
-  assert.deepEqual(runner.commands.map(resourceCommandFiles), [['/proc/stat', '/proc/loadavg']]);
+  assert.deepEqual(runner.commands.map(resourceCommandFiles), [['/proc/stat', '/proc/loadavg', '__SYSMON_CPU_TEMPERATURE__']]);
 });
 
 test('unmeasurable overlay mounts are skipped in default and all modes without failing healthy disks', async () => {

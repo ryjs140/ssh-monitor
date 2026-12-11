@@ -31,7 +31,8 @@ test('resources share one command, warmup, deadline and snapshot publication', a
       'MemTotal: 1000 kB\nMemAvailable: 400 kB\n',
       `Inter-| Receive | Transmit\nface | bytes\neth0: ${calls * 100} 0 0 0 0 0 0 0 ${calls * 200} 0 0 0 0 0 0 0\n`,
       'Iface Destination Gateway Flags\neth0 00000000 0 0003\n',
-      `8 0 sda 0 0 ${calls * 10} 0 0 0 ${calls * 20} 0 0 0 0 0\n`];
+      `8 0 sda 0 0 ${calls * 10} 0 0 0 ${calls * 20} 0 0 0 0 0\n`,
+      ''];
     const uptime = (calls / 2).toFixed(2);
     return { stdout:files.map((text,index) => '__SYSMON_RESOURCE_'+index+'__\n'+text+'\n').join('')+'__SYSMON_RESOURCE_'+files.length+'__\n'+uptime+' '+uptime+'\n' };
   } };

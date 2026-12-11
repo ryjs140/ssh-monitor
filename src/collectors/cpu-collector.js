@@ -1,6 +1,7 @@
 'use strict';
 
 const { parseCpuStat } = require('../domain/linux-parsers');
+const { parseCpuTemperature } = require('./cpu-temperature');
 const { incompleteError } = require('../utils/errors');
 
 const validLoadAverage = values => values.length === 3 && values.every(Number.isFinite);
@@ -24,7 +25,8 @@ class CpuCollector {
     this.previous = counters;
     if (!Number.isInteger(info.coreCount) || info.coreCount <= 0 || !validLoadAverage(info.loadAverage)) throw incompleteError('Incomplete CPU information');
     const [oneMinute, fiveMinutes, fifteenMinutes] = info.loadAverage;
-    return { usagePercent, resetFields, coreCount: info.coreCount, loadAverage: { oneMinute, fiveMinutes, fifteenMinutes } };
+    return { usagePercent, resetFields, coreCount: info.coreCount, loadAverage: { oneMinute, fiveMinutes, fifteenMinutes },
+      temperatureCelsius: parseCpuTemperature(info.temperature) };
   }
 }
 module.exports = { CpuCollector };

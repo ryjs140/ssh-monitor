@@ -1,5 +1,6 @@
 'use strict';
 const { CpuCollector } = require('./cpu-collector');
+const { CPU_TEMPERATURE_INPUT, cpuTemperatureCommand } = require('./cpu-temperature');
 const { parseMemoryInfo } = require('../domain/linux-parsers');
 const { NetworkCollector } = require('./network-collector');
 const { DiskIoCollector } = require('./disk-io-collector');
@@ -14,8 +15,12 @@ const marker = index => `__SYSMON_RESOURCE_${index}__\n`;
 const incomplete = () => incompleteError('Incomplete resource sample');
 const resourceCommand = files => [
   'read -r started ignored < /proc/uptime || exit 1',
-  ...files.map((file, index) =>
-    `printf '${marker(index)}'; cat '${file}' ${OPTIONAL_FILES.has(file) ? '2>/dev/null || :' : '|| exit $?'}; printf '\\n'`),
+  ...files.map((file, index) => {
+    if (file === CPU_TEMPERATURE_INPUT) {
+      return `printf '${marker(index)}'; # ${CPU_TEMPERATURE_INPUT}\n${cpuTemperatureCommand()}; printf '\\n'`;
+    }
+    return `printf '${marker(index)}'; cat '${file}' ${OPTIONAL_FILES.has(file) ? '2>/dev/null || :' : '|| exit $?'}; printf '\\n'`;
+  }),
   'read -r finished ignored < /proc/uptime || exit 1',
   `printf '${marker(files.length)}%s %s\\n' "$started" "$finished"`,
 ].join('\n');
@@ -62,6 +67,7 @@ class ResourceCollector {
     const keys = [...this.keys];
     const {cpu, network, diskIo} = this;
     const inputs = keys.flatMap(key => RESOURCE_INPUTS[key]);
+    if (keys.includes('cpu')) inputs.push(CPU_TEMPERATURE_INPUT);
     const { stdout } = await this.commandRunner.execFile('sh', ['-c', resourceCommand(inputs)]);
     const { values: files, sampledAt } = parseResourceFiles(stdout, inputs);
     const result = {};
@@ -69,7 +75,8 @@ class ResourceCollector {
       if (key === 'cpu') {
         const stat = files.get('/proc/stat');
         result.cpu = cpu.accept(stat, { coreCount:(stat.match(/^cpu\d+\s/gm) || []).length,
-          loadAverage:files.get('/proc/loadavg').trim().split(/\s+/).slice(0, 3).map(Number) });
+          loadAverage:files.get('/proc/loadavg').trim().split(/\s+/).slice(0, 3).map(Number),
+          temperature:files.get(CPU_TEMPERATURE_INPUT) });
       } else if (key === 'memory') result.memory = parseMemoryInfo(files.get('/proc/meminfo'));
       else if (key === 'network') result.network = network.accept(files.get('/proc/net/dev'), files.get('/proc/net/route'), sampledAt);
       else if (key === 'diskIo') result.diskIo = diskIo.accept(files.get('/proc/diskstats'), sampledAt);
