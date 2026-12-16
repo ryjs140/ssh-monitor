@@ -6,6 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 const { createFakeVscode, createMemento } = require('./fake-vscode');
+const { STATUS_BAR_ITEM_ID } = require('../src/view/status-bar-controller');
 
 const source = fs.readFileSync(path.join(__dirname, '../src/extension.js'), 'utf8');
 
@@ -99,7 +100,9 @@ test('panel settings update the native status bar through the shared config subs
   panel.messages.length = 0;
   view.receive({version:1,cmd:'setConfig',key:'statusBar',changes:[{path:['alignment'],value:'right'},{path:['priority'],value:50}]});
   assert.equal(statusBarItems.length,2);
+  assert.equal(original.id,STATUS_BAR_ITEM_ID);
   assert.equal(original.disposed,true);
+  assert.equal(statusBarItems[1].id,STATUS_BAR_ITEM_ID);
   assert.equal(statusBarItems[1].alignment,vscode.StatusBarAlignment.Right);
   assert.equal(statusBarItems[1].priority,50);
   assert.equal(view.messages.filter(message=>message.cmd === 'config').length,1);
@@ -110,6 +113,30 @@ test('panel settings update the native status bar through the shared config subs
   assert.equal(panel.messages.filter(message=>message.cmd === 'config').length,1);
   assert.equal(view.messages.at(-1).status,'saved');
   assert.deepEqual(vscode.fake.settingWrites.map(({ section, key, value }) => [section, key, value.alignment, value.priority]), [['sysmonitor', 'statusBar', 'right', 50]]);
+});
+
+test('status bar item keeps one fixed id across alignment changes so it cannot share a slot with other extension hosts', async t => {
+  const { provider, statusBarItems, vscode } = await activate({ platform: 'linux', remoteName: 'ssh-remote', realConfig: true });
+  t.after(() => provider.configStore.dispose());
+  const first = statusBarItems[0];
+  assert.equal(first.id, STATUS_BAR_ITEM_ID);
+  assert.equal(first.alignment, vscode.StatusBarAlignment.Left);
+
+  provider.configStore.update('statusBar', [{ path: ['alignment'], value: 'right' }]);
+  assert.equal(statusBarItems.length, 2);
+  assert.equal(first.disposed, true);
+  assert.equal(statusBarItems[1].id, STATUS_BAR_ITEM_ID);
+  assert.equal(statusBarItems[1].alignment, vscode.StatusBarAlignment.Right);
+
+  provider.configStore.update('statusBar', [{ path: ['alignment'], value: 'left' }]);
+  assert.equal(statusBarItems.length, 3);
+  assert.equal(statusBarItems[2].id, STATUS_BAR_ITEM_ID);
+  assert.equal(statusBarItems[2].alignment, vscode.StatusBarAlignment.Left);
+
+  provider.configStore.update('statusBar', [{ path: ['cpu'], value: false }]);
+  assert.equal(statusBarItems.length, 3);
+  await provider.configStore.flush();
+  assert.equal(statusBarItems.at(-1).id, STATUS_BAR_ITEM_ID);
 });
 
 for (const platform of ['darwin', 'win32', 'linux']) {

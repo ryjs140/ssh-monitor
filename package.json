@@ -2,7 +2,7 @@
   "name": "ssh-monitor",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.6.1-personal.1",
+  "version": "1.6.1-personal.2",
   "publisher": "ryjs140",
   "license": "MIT",
   "icon": "icon.png",

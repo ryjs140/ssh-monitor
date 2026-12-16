@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1-personal.2 — 2026-12-16
+
+- Fix the status bar item ignoring the left setting in Remote-SSH windows and occasionally appearing on both sides. The item is now created with the fixed id `statusBar`, so VS Code keys it as `ryjs140.ssh-monitor.statusBar` instead of a per-extension-host counter. In a Remote-SSH window the local (UI) and remote (workspace) extension hosts share one status bar entry table, and counter ids collided with local extensions' items: alignment and priority stayed locked to whichever item was created first (usually on the right) and the texts overwrote each other, while recreating the item moved it to another colliding slot. Remote hosts that still have the official `LiChenxi.sysmonitor` installed show a second monitor item from that extension; uninstall it there and remove it from `remote.SSH.defaultExtensions`.
+
 ## 1.6.1-personal.1 — 2026-12-11
 
 - Personal fork based on the official 1.6.0 development tree, with the 1.6.1 Marketplace fixes restored as a separate baseline commit.

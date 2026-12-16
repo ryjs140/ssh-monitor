@@ -1,5 +1,12 @@
 'use strict';
 
+// VS Code keys extension status bar entries by a per-extension-host counter when createStatusBarItem
+// is called without an id. In a Remote-SSH window the local (UI) and remote (workspace) extension
+// hosts share one status bar entry table, so counter ids collide with local extensions' entries:
+// alignment and priority stay locked to whichever item was defined first and the texts overwrite
+// each other. A fixed id turns the key into "<extension id>.<id>", which cannot collide.
+const STATUS_BAR_ITEM_ID = 'statusBar';
+
 function percentText(value) {
   return Number.isFinite(value) ? value + '%' : '—';
 }
@@ -105,7 +112,7 @@ class StatusBarController {
     const priority = typeof config.priority === 'number' ? config.priority : 10;
     if (this.item && this.item.alignment === alignment && this.item.priority === priority) return;
     if (this.item) this.item.dispose();
-    this.item = this.vscode.window.createStatusBarItem(alignment, priority);
+    this.item = this.vscode.window.createStatusBarItem(STATUS_BAR_ITEM_ID, alignment, priority);
     this.item.command = 'ssh-monitor.openPanel';
     this.item.tooltip = 'SSH Monitor';
     this.update();
@@ -135,4 +142,4 @@ class StatusBarController {
   }
 }
 
-module.exports = { formatStatusBarText, StatusBarController };
+module.exports = { STATUS_BAR_ITEM_ID, formatStatusBarText, StatusBarController };

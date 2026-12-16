@@ -239,9 +239,13 @@ function createFakeVscode({ language = 'en', remoteName, settings = {}, commands
       createOutputChannel(name) {
         return { name, appendLine: (line) => fake.output.push(line), dispose() {} };
       },
-      createStatusBarItem(alignment, priority) {
+      createStatusBarItem(idOrAlignment, alignmentOrPriority, priority) {
+        const hasId = typeof idOrAlignment === 'string';
         const item = {
-          alignment, priority, text: '', visible: false, disposed: false,
+          id: hasId ? idOrAlignment : undefined,
+          alignment: hasId ? alignmentOrPriority : idOrAlignment,
+          priority: hasId ? priority : alignmentOrPriority,
+          text: '', visible: false, disposed: false,
           show() {
             this.visible = true;
           },
