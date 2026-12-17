@@ -76,6 +76,11 @@ VS Code 即可。后台监控要求 SSH 连接不需要交互式密码、密钥�
 配置命名空间 `sysmonitor.*` 是兼容性约定的一部分；除非明确接受设置迁移，否则不要随扩展
 ID 一起改名。
 
+## 仓库规则
+
+- `release/*.vsix` 纳入 git 版本管理：`.gitignore` 用 `release/*` 配合 `!release/*.vsix`，
+  只放行 VSIX 安装包；`release/` 下的 `SHA256SUMS.txt` 与测试交付记录仍是本地文件，不纳入。
+
 ## 验证记录
 
 - 全量测试：486 个测试，486 通过（WSL + 便携 Linux Node 20.19.5；新增 1 项状态栏固定 ID 回归测试）。
